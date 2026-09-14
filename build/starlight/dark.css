@@ -19,6 +19,6 @@
   --sl-color-hairline-light: var(--fl-color-border-default);
   --sl-color-hairline-shade: var(--fl-color-border-strong);
   --sl-color-text: var(--fl-color-text-default);
-  --sl-color-text-accent: var(--fl-color-accent-default);
+  --sl-color-text-accent: var(--fl-color-link-default);
   --sl-color-white: var(--fl-color-text-default);
 }

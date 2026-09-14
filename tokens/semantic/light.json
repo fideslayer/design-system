@@ -1,5 +1,5 @@
 {
-  "$description": "Light theme semantic aliases. Values reference tokens/core.json only.",
+  "$description": "Light provisional semantic aliases; current Web palette accepted provisionally, not brand approved.",
   "color": {
     "bg": {
       "default": {
@@ -25,6 +25,10 @@
         "$value": "{color.neutral.600}"
       },
       "on-accent": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "on-primary": {
         "$type": "color",
         "$value": "{color.neutral.0}"
       }
@@ -57,6 +61,102 @@
       "ring": {
         "$type": "color",
         "$value": "{color.accent.default}"
+      }
+    },
+    "action": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.web.hex-315bdc}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.web.hex-244fc8}"
+        }
+      }
+    },
+    "link": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.web.hex-1d4ed8}"
+      }
+    },
+    "status": {
+      "running": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-dbeafe}"
+        }
+      },
+      "initializing": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-fef3c7}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-92400e}"
+        }
+      },
+      "success": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-dcfce7}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-166534}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-22c55e}"
+        }
+      },
+      "warning": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-fef3c7}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-854d0e}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-d97706}"
+        }
+      },
+      "danger": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-fee2e2}"
+        },
+        "panel": {
+          "$type": "color",
+          "$value": "{color.web.hex-fff1f2}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-450a0a}"
+        },
+        "text-soft": {
+          "$type": "color",
+          "$value": "{color.web.hex-450a0a}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-fca5a5}"
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{color.web.hex-dc2626}"
+        }
+      },
+      "neutral": {
+        "text": {
+          "$type": "color",
+          "$value": "{color.text.muted}"
+        }
       }
     }
   },

@@ -1,6 +1,6 @@
 # FidesLayer design contract
 
-Status: **provisional neutral foundation**, not an approved brand identity.
+Status: **provisional FidesLayer palette adopted from current Web**, not an approved brand identity. Values will change.
 
 ## Authority and change rules
 
@@ -12,10 +12,16 @@ source and contract together in a reviewed PR before consumers adopt the change.
 
 Existing documentation-site CSS and logo colors are historical implementation
 inputs, **not authoritative tokens or an approved FidesLayer palette**. Do not
-sample them to infer brand decisions. The neutral scale, spacing and radii here
-are explicitly provisional. Brand colors, status colors, typography, motion,
-shadows and component specifications remain undecided. Add them when a concrete
-use case and reviewed design decision exist; do not invent approval or owners.
+sample them to infer brand decisions. The current Web `src/theme.css` palette
+is explicitly accepted as the provisional FidesLayer palette for this migration. That approval permits adoption, not brand
+approval. Neutral foundations, action/link colors, status colors, spacing and
+radii remain provisional and will change. Typography, motion, shadows and
+component specifications remain undecided. Do not invent approval or owners.
+The migration read Web at `/Users/ofek/.skill-worktrees/web-consume-design-system/src/theme.css`
+read-only; builds and tests use repository-local sources and a regression snapshot,
+with no dependency on that checkout. `color.web.hex-*` primitives retain exact
+sRGB inputs without implying an invented brand scale; duplicate values share a
+primitive, while semantic roles remain independently changeable.
 
 ## Token model
 
@@ -39,7 +45,14 @@ content, `color.border.*` for separators, `color.accent.*` for neutral actions,
 `color.focus.ring` for focus outlines, and `layout.*` for default gap/radius.
 `text.on-accent` is paired with `accent.default` or `accent.hover`; it is not
 normal body text. Accent means interaction emphasis, not approved brand color.
-Do not encode status by color alone or borrow an unapproved status palette.
+Primary actions use `color.action.primary.default` / `hover` with
+`color.text.on-primary`; links use `color.link.default`. Existing neutral
+`accent.*`, `text.on-accent` and focus roles retain their values. Status roles
+live under `color.status.{running,initializing,success,warning,danger,neutral}`.
+Use status `text` with its `bg`; danger also offers `panel`, `text-soft` and
+`border-strong`. Running supplies a background paired with the link role;
+neutral text aliases muted text. Borders convey decoration, not text contrast.
+Do not encode status by color alone.
 
 ## Themes and accessibility
 
@@ -48,8 +61,18 @@ on the document root; the consumer owns preference persistence and any system
 preference detection. Import the combined entry point so dark rules follow
 light. No automatic media-query switching is included.
 
-Tests enforce 4.5:1 for the documented text/action pairs and 3:1 for focus against
-the default surface. Consumers must test actual components, focus visibility,
+Tests enforce 4.5:1 for foundation text, muted/neutral text and links on all
+three foundation surfaces, primary default actions, light primary hover, running
+link text, initializing/success/warning text on their backgrounds, and both
+danger text variants on danger background/panel. Existing neutral action pairs
+remain covered, with 3:1 for focus against the default surface.
+**Known provisional exception:** dark primary hover `#4773ff` with white
+`text.on-primary` measures 4.066:1 and fails the 4.5:1 normal-text target.
+Tests pin that exception explicitly instead of weakening other thresholds.
+It is preserved for exact Web parity, not claimed as accessibility approval;
+resolve it in a subsequent palette decision before claiming normal-text AA.
+
+Consumers must test actual components, focus visibility,
 keyboard behavior and all additional pairings. Decorative border tokens do not
 promise interactive-boundary contrast. Text links should remain underlined.
 Use a visible outline (for example 2px with 2px offset) with the focus token.
@@ -57,7 +80,9 @@ Use a visible outline (for example 2px with 2px offset) with the focus token.
 ## Starlight boundary
 
 The generated adapter maps Starlight surface, text, gray, hairline and accent
-properties to public semantic CSS variables. It imports the theme foundation
+properties to public semantic CSS variables. `text-accent` maps to the link
+role; the existing accent ramp stays neutral because an action hover color does
+not define a Starlight accent-high text role. It imports the theme foundation
 through its combined entry point. Starlight's `white` and `black` properties are
 theme-relative foreground/background endpoints, not literal fixed colors.
 The adapter does not govern Starlight status/asides, syntax highlighting,
