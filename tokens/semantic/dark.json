@@ -1,0 +1,73 @@
+{
+  "$description": "Dark theme semantic aliases. Values reference tokens/core.json only.",
+  "color": {
+    "bg": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{color.neutral.950}"
+      },
+      "inset": {
+        "$type": "color",
+        "$value": "{color.neutral.900}"
+      }
+    },
+    "text": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{color.neutral.400}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{color.neutral.1000}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.800}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{color.neutral.600}"
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.neutral.100}"
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{color.bg.inset}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{color.accent.default}"
+      }
+    }
+  },
+  "layout": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.4}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    }
+  }
+}

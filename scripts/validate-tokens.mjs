@@ -1,0 +1,81 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+export const themes = ['light', 'dark'];
+export const alias = /^\{([^{}]+)\}$/;
+const fail = (message) => { throw new Error(message); };
+
+// Deliberately strict project subset of DTCG 2025.10, not a general DTCG validator.
+export function flatten(node, prefix = '', result = new Map()) {
+  if (!node || typeof node !== 'object' || Array.isArray(node)) fail(`Invalid group: ${prefix}`);
+  if ('$value' in node) {
+    if (!prefix || !['color', 'dimension'].includes(node.$type)) fail(`Unsupported or missing type: ${prefix}`);
+    if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
+    result.set(prefix, node);
+  } else {
+    for (const [key, value] of Object.entries(node)) {
+      if (key === '$description') continue;
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) fail(`Invalid token name: ${key}`);
+      flatten(value, prefix ? `${prefix}.${key}` : key, result);
+    }
+  }
+  return result;
+}
+
+export function resolve(tokens, name, trail = []) {
+  if (trail.includes(name)) fail(`Circular alias: ${[...trail, name].join(' -> ')}`);
+  const token = tokens.get(name);
+  if (!token) fail(`Unresolved alias: ${name}`);
+  const ref = typeof token.$value === 'string' && token.$value.match(alias);
+  if (ref) {
+    const target = tokens.get(ref[1]);
+    if (!target) fail(`Unresolved alias: ${ref[1]}`);
+    if (target.$type !== token.$type) fail(`Alias type mismatch: ${name}`);
+    return resolve(tokens, ref[1], [...trail, name]);
+  }
+  const v = token.$value;
+  if (token.$type === 'color') {
+    if (!v || v.colorSpace !== 'srgb' || !Array.isArray(v.components) || v.components.length !== 3 ||
+      !v.components.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
+      !Number.isFinite(v.alpha) || v.alpha < 0 || v.alpha > 1 ||
+      Object.keys(v).some(k => !['colorSpace', 'components', 'alpha'].includes(k))) fail(`Invalid sRGB color: ${name}`);
+  } else if (!v || !Number.isFinite(v.value) || v.value < 0 || !['px', 'rem'].includes(v.unit) ||
+    Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid dimension: ${name}`);
+  return v;
+}
+
+export function validateTheme(core, semantic) {
+  const primitives = flatten(core), roles = flatten(semantic);
+  for (const [name, token] of roles) {
+    if (primitives.has(name)) fail(`Duplicate token: ${name}`);
+    if (!alias.test(token.$value)) fail(`Semantic token must be an alias: ${name}`);
+  }
+  const combined = new Map([...primitives, ...roles]);
+  const cssNames = new Set();
+  for (const name of combined.keys()) {
+    const cssName = name.replaceAll('.', '-');
+    if (cssNames.has(cssName)) fail(`CSS name collision: ${name}`);
+    cssNames.add(cssName);
+    resolve(combined, name);
+  }
+  return { combined, roles };
+}
+
+export async function validateSources() {
+  const read = async file => JSON.parse(await readFile(file, 'utf8'));
+  const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
+    .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
+  if (JSON.stringify(inventory) !== JSON.stringify(['core.json', 'semantic/dark.json', 'semantic/light.json'])) fail('Unexpected token source inventory');
+  const core = await read('tokens/core.json');
+  let signature;
+  for (const theme of themes) {
+    const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
+    const current = JSON.stringify([...roles].map(([k,v]) => [k,v.$type]).sort());
+    if (signature && signature !== current) fail('Theme token names/types differ');
+    signature = current;
+  }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await validateSources();
+  console.log('Validated DTCG project subset, theme parity, types and recursive aliases.');
+}
