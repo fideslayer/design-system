@@ -10,9 +10,8 @@ const token = ($value, $type = 'color') => ({ $type, $value });
 
 test('source validates and aliases resolve recursively in both themes', async () => {
   await validateSources();
-  for (const [i, source] of themeSources.entries()) {
+  for (const source of themeSources) {
     const { combined } = validateTheme(core, source);
-    assert.deepEqual(resolve(combined, 'color.bg.default').components, i ? [0,0,0] : [1,1,1]);
     assert.deepEqual(resolve(combined, 'color.focus.ring'), resolve(combined, 'color.accent.default'));
     assert.deepEqual(resolve(combined, 'layout.gap'), { value: 16, unit: 'px' });
   }
@@ -45,8 +44,8 @@ test('provisional text, action and focus pairs meet contrast targets', () => {
 });
 test('Style Dictionary resolves exact CSS values and adapter references', async () => {
   const outputs = await generate();
-  assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #ffffff;/);
-  assert.match(outputs.get('css/dark.css'), /--fl-color-bg-default: #000000;/);
+  assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #f6f8fb;/);
+  assert.match(outputs.get('css/dark.css'), /--fl-color-bg-default: #0f1115;/);
   assert.match(outputs.get('css/light.css'), /--fl-layout-gap: 16px;/);
   for (const theme of ['light','dark']) {
     const css = outputs.get(`css/${theme}.css`);
@@ -68,7 +67,24 @@ test('committed artifacts match regeneration without rewriting them', async () =
 });
 
 const webPalette = await read('tests/fixtures/web-palette.json');
-test('every Web theme variable resolves to its exact provisional value and public CSS', async () => {
+// Independent, verbatim historical source prevents a partial or rewritten JSON
+// expectation set from silently blessing a palette substitution.
+const originalWebTheme = await readFile('tests/fixtures/web-theme.css', 'utf8');
+test('baseline covers exactly all 30 original aliases in each theme', () => {
+  const blocks = [...originalWebTheme.matchAll(/\{([^}]+)\}/g)];
+  assert.equal(blocks.length, 2);
+  assert.equal(Object.keys(webPalette.mapping).length, 30);
+  assert.equal(new Set(Object.values(webPalette.mapping)).size, 30);
+  for (const [i, theme] of ['dark', 'light'].entries()) {
+    const declarations = [...blocks[i][1].matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/g)];
+    assert.equal(declarations.length, 30);
+    const baseline = Object.fromEntries(declarations.map(([, name, hex]) =>
+      [name, hex.length === 4 ? '#' + [...hex.slice(1)].map(c => c + c).join('') : hex]));
+    assert.deepEqual(webPalette.themes[theme], baseline);
+    assert.deepEqual(Object.keys(webPalette.mapping).sort(), Object.keys(baseline).sort());
+  }
+});
+test('every Web theme variable resolves to its exact original baseline value and public CSS', async () => {
   const outputs = await generate();
   for (const [i, theme] of ['light', 'dark'].entries()) {
     const { combined, roles } = validateTheme(core, themeSources[i]);

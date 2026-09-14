@@ -2,13 +2,16 @@
 :root[data-theme="dark"] {
   --fl-color-accent-default: #ffffff;
   --fl-color-accent-hover: #eeeeee;
-  --fl-color-accent-subtle: #161616;
+  --fl-color-accent-subtle: #171b22;
   --fl-color-action-primary-default: #3563e9;
   --fl-color-action-primary-hover: #4773ff;
-  --fl-color-bg-default: #000000;
-  --fl-color-bg-inset: #161616;
-  --fl-color-bg-subtle: #0b0b0b;
-  --fl-color-border-default: #262626;
+  --fl-color-bg-active: #1f2530;
+  --fl-color-bg-control: #2c313c;
+  --fl-color-bg-default: #0f1115;
+  --fl-color-bg-hover: #1a1e26;
+  --fl-color-bg-inset: #171b22;
+  --fl-color-bg-subtle: #12151b;
+  --fl-color-border-default: #262a33;
   --fl-color-border-strong: #4f4f4f;
   --fl-color-focus-ring: #ffffff;
   --fl-color-link-default: #7db3ff;
@@ -20,7 +23,7 @@
   --fl-color-status-danger-text-soft: #ffd0d0;
   --fl-color-status-initializing-bg: #302b17;
   --fl-color-status-initializing-text: #f0c96b;
-  --fl-color-status-neutral-text: #8f8f8f;
+  --fl-color-status-neutral-text: #c4cad5;
   --fl-color-status-running-bg: #16304f;
   --fl-color-status-success-bg: #14331f;
   --fl-color-status-success-border: #1d7a3e;
@@ -28,8 +31,9 @@
   --fl-color-status-warning-bg: #33301a;
   --fl-color-status-warning-border: #8a6d1a;
   --fl-color-status-warning-text: #e3cf6d;
-  --fl-color-text-default: #ffffff;
-  --fl-color-text-muted: #8f8f8f;
+  --fl-color-text-default: #e6e8ee;
+  --fl-color-text-muted: #9aa3b2;
+  --fl-color-text-muted-dim: #858d9b;
   --fl-color-text-on-accent: #000000;
   --fl-color-text-on-primary: #ffffff;
   --fl-layout-gap: 16px;
