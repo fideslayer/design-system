@@ -9,7 +9,7 @@ export const starlightMap = {
   'bg-sidebar': 'color-bg-subtle',
   'bg-inline-code': 'color-bg-inset',
   'text': 'color-text-default',
-  'text-accent': 'color-accent-default',
+  'text-accent': 'color-link-default',
   'white': 'color-text-default',
   'black': 'color-bg-default',
   'gray-1': 'color-text-default',

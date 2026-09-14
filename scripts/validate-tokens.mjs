@@ -61,6 +61,22 @@ export function validateTheme(core, semantic) {
   return { combined, roles };
 }
 
+// Required public palette contract: parity alone cannot detect removal from both themes.
+export const paletteRoles = [
+  'bg.default', 'bg.subtle', 'bg.inset', 'text.default', 'text.muted',
+  'border.default', 'border.strong', 'text.on-primary',
+  'action.primary.default', 'action.primary.hover', 'link.default',
+  'status.neutral.text', 'status.running.bg',
+  'status.initializing.bg', 'status.initializing.text',
+  ...['success', 'warning'].flatMap(status => ['bg', 'text', 'border'].map(role => `status.${status}.${role}`)),
+  ...['bg', 'panel', 'text', 'text-soft', 'border', 'border-strong'].map(role => `status.danger.${role}`),
+].map(role => `color.${role}`);
+export function validatePaletteRoles(roles) {
+  for (const role of paletteRoles) {
+    if (roles.get(role)?.$type !== 'color') fail(`Missing color palette role: ${role}`);
+  }
+}
+
 export async function validateSources() {
   const read = async file => JSON.parse(await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
@@ -70,6 +86,7 @@ export async function validateSources() {
   let signature;
   for (const theme of themes) {
     const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
+    validatePaletteRoles(roles);
     const current = JSON.stringify([...roles].map(([k,v]) => [k,v.$type]).sort());
     if (signature && signature !== current) fail('Theme token names/types differ');
     signature = current;

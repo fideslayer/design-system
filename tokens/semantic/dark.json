@@ -1,5 +1,5 @@
 {
-  "$description": "Dark theme semantic aliases. Values reference tokens/core.json only.",
+  "$description": "Dark provisional semantic aliases; current Web palette accepted provisionally, not brand approved.",
   "color": {
     "bg": {
       "default": {
@@ -27,6 +27,10 @@
       "on-accent": {
         "$type": "color",
         "$value": "{color.neutral.1000}"
+      },
+      "on-primary": {
+        "$type": "color",
+        "$value": "{color.neutral.0}"
       }
     },
     "border": {
@@ -57,6 +61,102 @@
       "ring": {
         "$type": "color",
         "$value": "{color.accent.default}"
+      }
+    },
+    "action": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.web.hex-3563e9}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.web.hex-4773ff}"
+        }
+      }
+    },
+    "link": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.web.hex-7db3ff}"
+      }
+    },
+    "status": {
+      "running": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-16304f}"
+        }
+      },
+      "initializing": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-302b17}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-f0c96b}"
+        }
+      },
+      "success": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-14331f}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-63d888}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-1d7a3e}"
+        }
+      },
+      "warning": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-33301a}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-e3cf6d}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-8a6d1a}"
+        }
+      },
+      "danger": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.web.hex-3a1a1a}"
+        },
+        "panel": {
+          "$type": "color",
+          "$value": "{color.web.hex-1f1111}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.web.hex-ff8f8f}"
+        },
+        "text-soft": {
+          "$type": "color",
+          "$value": "{color.web.hex-ffd0d0}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.web.hex-5a2424}"
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{color.web.hex-8a2a2a}"
+        }
+      },
+      "neutral": {
+        "text": {
+          "$type": "color",
+          "$value": "{color.text.muted}"
+        }
       }
     }
   },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { flatten, resolve, validateTheme, validateSources } from '../scripts/validate-tokens.mjs';
+import { flatten, resolve, validateTheme, validateSources, validatePaletteRoles } from '../scripts/validate-tokens.mjs';
 import { generate, checkGenerated, starlightMap } from '../scripts/build-tokens.mjs';
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
 const core = await read('tokens/core.json');
@@ -65,4 +65,50 @@ test('committed artifacts match regeneration without rewriting them', async () =
   await assert.rejects(checkGenerated(altered), /Stale artifact/);
   altered.delete('css/light.css');
   await assert.rejects(checkGenerated(altered), /inventory differs/);
+});
+
+const webPalette = await read('tests/fixtures/web-palette.json');
+test('every Web theme variable resolves to its exact provisional value and public CSS', async () => {
+  const outputs = await generate();
+  for (const [i, theme] of ['light', 'dark'].entries()) {
+    const { combined, roles } = validateTheme(core, themeSources[i]);
+    assert.deepEqual(Object.keys(webPalette.themes[theme]).sort(), Object.keys(webPalette.mapping).sort());
+    for (const [variable, role] of Object.entries(webPalette.mapping)) {
+      const expected = webPalette.themes[theme][variable];
+      const value = resolve(combined, role);
+      assert.equal(value.alpha, 1);
+      assert.deepEqual(value.components, expected.slice(1).match(/../g).map(byte => parseInt(byte, 16) / 255), `${theme} --${variable}`);
+      assert.ok(outputs.get(`css/${theme}.css`).includes(`--fl-${role.replaceAll('.', '-')}: ${expected};`));
+    }
+    for (const role of new Set(Object.values(webPalette.mapping))) {
+      const missing = new Map(roles);
+      missing.delete(role);
+      assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
+    }
+  }
+  assert.equal(starlightMap['text-accent'], 'color-link-default');
+});
+test('Web action, link and status contrast; explicit provisional dark hover exception', () => {
+  const ratio = (combined, fg, bg) => {
+    const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const [i, source] of themeSources.entries()) {
+    const { combined } = validateTheme(core, source);
+    const pairs = [
+      ['text.on-primary', 'action.primary.default'],
+      ...['bg.default', 'bg.subtle', 'bg.inset'].flatMap(bg =>
+        ['text.default', 'text.muted', 'link.default', 'status.neutral.text'].map(fg => [fg, bg])),
+      ['link.default', 'status.running.bg'],
+      ...['initializing', 'success', 'warning'].map(status => [`status.${status}.text`, `status.${status}.bg`]),
+      ...['bg', 'panel'].flatMap(bg => ['text', 'text-soft'].map(fg => [`status.danger.${fg}`, `status.danger.${bg}`])),
+    ];
+    if (i === 0) pairs.push(['text.on-primary', 'action.primary.hover']);
+    for (const [fg, bg] of pairs) assert.ok(ratio(combined, fg, bg) >= 4.5, `${i ? 'dark' : 'light'} ${fg} on ${bg}`);
+    if (i === 1) {
+      // Preserve the accepted snapshot, but never report this as normal-text AA.
+      const hover = ratio(combined, 'text.on-primary', 'action.primary.hover');
+      assert.ok(hover >= 4.06 && hover < 4.07, `Known dark hover contrast changed: ${hover}`);
+    }
+  }
 });
