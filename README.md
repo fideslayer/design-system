@@ -74,54 +74,14 @@ Starlight controls the root theme attribute. If vendoring, copy all of `build/`
 and use a relative import to its `starlight/themes.css` instead. See `DESIGN.md`
 for adapter scope, accessibility expectations and pending design decisions.
 
-## Web palette migration
+## Token ownership
 
-Every variable in the current Web `src/theme.css` has a public semantic equivalent
-below in both themes. Web can retain its local variable names as aliases to these
-properties without carrying raw theme palette values. This change supplies the
-SSOT; adopting these aliases in Web is a separate consumer change. Neither Web
-nor another consumer repository is modified here. The local fixture
-`tests/fixtures/web-palette.json` pins all 30 variables in both themes; it is test
-data, while `tokens/` remains authoritative for generation.
+`tokens/` is the only authority for token names, aliases, and values. Do not copy
+token inventories, consumer compatibility tables, resolved colors, or contrast
+exceptions into this README. Consumers must reference generated semantic CSS and
+validate their own aliases directly against those generated artifacts.
 
-| Web variable | Public CSS property |
-| --- | --- |
-| `--app-bg` | `--fl-color-bg-default` |
-| `--panel` | `--fl-color-bg-subtle` |
-| `--panel-raised` | `--fl-color-bg-inset` |
-| `--text` | `--fl-color-text-default` |
-| `--muted` | `--fl-color-text-muted` |
-| `--muted-dim` | `--fl-color-text-muted` |
-| `--border` | `--fl-color-border-default` |
-| `--control-bg` | `--fl-color-bg-inset` |
-| `--hover-bg` | `--fl-color-bg-subtle` |
-| `--active-bg` | `--fl-color-bg-inset` |
-| `--status-neutral-text` | `--fl-color-status-neutral-text` |
-| `--primary` | `--fl-color-action-primary-default` |
-| `--primary-hover` | `--fl-color-action-primary-hover` |
-| `--on-primary` | `--fl-color-text-on-primary` |
-| `--link` | `--fl-color-link-default` |
-| `--running-bg` | `--fl-color-status-running-bg` |
-| `--initializing-bg` | `--fl-color-status-initializing-bg` |
-| `--initializing-text` | `--fl-color-status-initializing-text` |
-| `--success-bg` | `--fl-color-status-success-bg` |
-| `--success-text` | `--fl-color-status-success-text` |
-| `--success-border` | `--fl-color-status-success-border` |
-| `--warning-bg` | `--fl-color-status-warning-bg` |
-| `--warning-text` | `--fl-color-status-warning-text` |
-| `--warning-border` | `--fl-color-status-warning-border` |
-| `--danger-bg` | `--fl-color-status-danger-bg` |
-| `--danger-panel` | `--fl-color-status-danger-panel` |
-| `--danger-text` | `--fl-color-status-danger-text` |
-| `--danger-soft-text` | `--fl-color-status-danger-text-soft` |
-| `--danger-border` | `--fl-color-status-danger-border` |
-| `--danger-border-strong` | `--fl-color-status-danger-border-strong` |
-
-Primary actions and links have separate roles from the existing neutral accent
-roles. Starlight text accent uses the link token; status/asides keep upstream
-behavior because their mappings need a separate component review.
-
-The accepted dark primary hover with white text has **4.066:1 contrast**, below
-4.5:1 for normal text. Tests explicitly track this provisional exception while
-checking the remaining documented pairs at their targets. See [DESIGN.md](DESIGN.md)
-for pairing rules and scope; adoption does not imply brand or accessibility approval.
+The current Web palette is a provisional baseline, not brand approval. Its actual
+definitions and all accessibility constraints remain encoded and tested in the
+token source and generator checks. See [DESIGN.md](DESIGN.md) for governance and
+consumer-boundary rules.
