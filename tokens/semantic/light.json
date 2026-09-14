@@ -1,28 +1,40 @@
 {
-  "$description": "Light provisional semantic aliases; current Web palette accepted provisionally, not brand approved.",
+  "$description": "Light semantic aliases preserving the original Web palette until a replacement palette is approved.",
   "color": {
     "bg": {
       "default": {
         "$type": "color",
-        "$value": "{color.neutral.0}"
+        "$value": "{color.web.hex-f6f8fb}"
       },
       "subtle": {
         "$type": "color",
-        "$value": "{color.neutral.50}"
+        "$value": "{color.neutral.0}"
       },
       "inset": {
         "$type": "color",
-        "$value": "{color.neutral.100}"
+        "$value": "{color.web.hex-f9fbff}"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{color.web.hex-e8edf5}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.web.hex-eef3fb}"
+      },
+      "active": {
+        "$type": "color",
+        "$value": "{color.web.hex-e3ebf8}"
       }
     },
     "text": {
       "default": {
         "$type": "color",
-        "$value": "{color.neutral.1000}"
+        "$value": "{color.web.hex-111827}"
       },
       "muted": {
         "$type": "color",
-        "$value": "{color.neutral.600}"
+        "$value": "{color.web.hex-1f2937}"
       },
       "on-accent": {
         "$type": "color",
@@ -31,12 +43,16 @@
       "on-primary": {
         "$type": "color",
         "$value": "{color.neutral.0}"
+      },
+      "muted-dim": {
+        "$type": "color",
+        "$value": "{color.web.hex-374151}"
       }
     },
     "border": {
       "default": {
         "$type": "color",
-        "$value": "{color.neutral.200}"
+        "$value": "{color.web.hex-d8dee9}"
       },
       "strong": {
         "$type": "color",
@@ -155,7 +171,7 @@
       "neutral": {
         "text": {
           "$type": "color",
-          "$value": "{color.text.muted}"
+          "$value": "{color.web.hex-4b5563}"
         }
       }
     }

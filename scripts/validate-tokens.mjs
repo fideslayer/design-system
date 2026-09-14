@@ -64,6 +64,7 @@ export function validateTheme(core, semantic) {
 // Required public palette contract: parity alone cannot detect removal from both themes.
 export const paletteRoles = [
   'bg.default', 'bg.subtle', 'bg.inset', 'text.default', 'text.muted',
+  'bg.control', 'bg.hover', 'bg.active', 'text.muted-dim',
   'border.default', 'border.strong', 'text.on-primary',
   'action.primary.default', 'action.primary.hover', 'link.default',
   'status.neutral.text', 'status.running.bg',
