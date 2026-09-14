@@ -1,0 +1,18 @@
+/* Generated from tokens/ by Style Dictionary. Do not edit. */
+:root,
+:root[data-theme="light"] {
+  --fl-color-accent-default: #161616;
+  --fl-color-accent-hover: #262626;
+  --fl-color-accent-subtle: #eeeeee;
+  --fl-color-bg-default: #ffffff;
+  --fl-color-bg-inset: #eeeeee;
+  --fl-color-bg-subtle: #f7f7f7;
+  --fl-color-border-default: #d8d8d8;
+  --fl-color-border-strong: #8f8f8f;
+  --fl-color-focus-ring: #161616;
+  --fl-color-text-default: #000000;
+  --fl-color-text-muted: #4f4f4f;
+  --fl-color-text-on-accent: #ffffff;
+  --fl-layout-gap: 16px;
+  --fl-layout-radius: 8px;
+}

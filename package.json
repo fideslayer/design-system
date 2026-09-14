@@ -1,0 +1,32 @@
+{
+  "name": "@fideslayer/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FidesLayer design token SSOT: DTCG source tokens, generated CSS themes, Starlight adapter.",
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "build": "node scripts/build-tokens.mjs",
+    "validate": "node scripts/validate-tokens.mjs",
+    "test": "node --test",
+    "check:generated": "node scripts/build-tokens.mjs --check",
+    "check": "pnpm validate && pnpm test && pnpm check:generated && pnpm build"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.5.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    "./css/*.css": "./build/css/*.css",
+    "./starlight/*.css": "./build/starlight/*.css",
+    "./tokens/*": "./tokens/*"
+  },
+  "files": [
+    "build",
+    "tokens",
+    "DESIGN.md",
+    "README.md"
+  ]
+}

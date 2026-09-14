@@ -1,0 +1,90 @@
+import StyleDictionary from 'style-dictionary';
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { themes, validateSources } from './validate-tokens.mjs';
+
+export const starlightMap = {
+  'bg': 'color-bg-default',
+  'bg-nav': 'color-bg-subtle',
+  'bg-sidebar': 'color-bg-subtle',
+  'bg-inline-code': 'color-bg-inset',
+  'text': 'color-text-default',
+  'text-accent': 'color-accent-default',
+  'white': 'color-text-default',
+  'black': 'color-bg-default',
+  'gray-1': 'color-text-default',
+  'gray-2': 'color-text-default',
+  'gray-3': 'color-text-muted',
+  'gray-4': 'color-border-strong',
+  'gray-5': 'color-border-default',
+  'gray-6': 'color-bg-subtle',
+  'gray-7': 'color-bg-inset',
+  'hairline': 'color-border-default',
+  'hairline-light': 'color-border-default',
+  'hairline-shade': 'color-border-strong',
+  'accent': 'color-accent-default',
+  'accent-low': 'color-accent-subtle',
+  'accent-high': 'color-accent-hover',
+};
+const header = '/* Generated from tokens/ by Style Dictionary. Do not edit. */\n';
+StyleDictionary.registerFormat({
+  name: 'fideslayer/css',
+  format: ({ dictionary, options }) => {
+    const tokens = dictionary.allTokens.filter(t => t.filePath.includes('semantic/'));
+    const names = new Set(tokens.map(t => t.name));
+    const lines = options.adapter
+      ? Object.entries(starlightMap).sort().map(([key, value]) => {
+        if (!names.has(value)) throw new Error(`Missing adapter token: ${value}`);
+        return `  --sl-color-${key}: var(--fl-${value});`;
+      })
+      : tokens.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+        .map(t => `  --fl-${t.name}: ${t.$value};`);
+    return `${header}${options.selector} {\n${lines.join('\n')}\n}\n`;
+  }
+});
+
+export async function generate() {
+  await validateSources();
+  const outputs = new Map();
+  for (const theme of themes) {
+    const selector = theme === 'light' ? ':root,\n:root[data-theme="light"]' : ':root[data-theme="dark"]';
+    const sd = new StyleDictionary({
+      usesDtcg: true,
+      source: ['tokens/core.json', `tokens/semantic/${theme}.json`],
+      log: { verbosity: 'silent', errors: { brokenReferences: 'throw' } },
+      platforms: { css: { transformGroup: 'css', files: [
+        { destination: `css/${theme}.css`, format: 'fideslayer/css', options: { selector } },
+        { destination: `starlight/${theme}.css`, format: 'fideslayer/css', options: { selector, adapter: true } },
+      ] } },
+    });
+    for (const file of await sd.formatPlatform('css')) outputs.set(file.destination, file.output);
+  }
+  outputs.set('css/themes.css', `${header}@import './light.css';\n@import './dark.css';\n`);
+  outputs.set('starlight/themes.css', `${header}@import '../css/themes.css';\n@import './light.css';\n@import './dark.css';\n`);
+  return outputs;
+}
+async function files(dir, prefix = '') {
+  const result = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const name = prefix + entry.name;
+    result.push(...(entry.isDirectory() ? await files(`${dir}/${entry.name}`, `${name}/`) : [name]));
+  }
+  return result.sort();
+}
+export async function checkGenerated(outputs) {
+  outputs ??= await generate();
+  const actual = await files('build');
+  if (JSON.stringify(actual) !== JSON.stringify([...outputs.keys()].sort())) throw new Error('Generated file inventory differs; rebuild and remove obsolete artifacts.');
+  for (const [file, content] of outputs) {
+    if (await readFile(`build/${file}`, 'utf8') !== content) throw new Error(`Stale artifact: build/${file}. Run pnpm build.`);
+  }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const outputs = await generate();
+  if (process.argv.includes('--check')) await checkGenerated(outputs);
+  else for (const [file, content] of outputs) {
+    await mkdir(`build/${file.split('/')[0]}`, { recursive: true });
+    await writeFile(`build/${file}`, content);
+  }
+  console.log(process.argv.includes('--check') ? 'Generated artifacts are current.' : 'Built six deterministic CSS artifacts.');
+}
