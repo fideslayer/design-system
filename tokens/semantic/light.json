@@ -279,6 +279,74 @@
       "24": {
         "$type": "dimension",
         "$value": "{space.24}"
+      },
+      "0-1875": {
+        "$type": "dimension",
+        "$value": "{space.0-1875}"
+      },
+      "0-2": {
+        "$type": "dimension",
+        "$value": "{space.0-2}"
+      },
+      "0-3125": {
+        "$type": "dimension",
+        "$value": "{space.0-3125}"
+      },
+      "0-35": {
+        "$type": "dimension",
+        "$value": "{space.0-35}"
+      },
+      "0-4": {
+        "$type": "dimension",
+        "$value": "{space.0-4}"
+      },
+      "0-4375": {
+        "$type": "dimension",
+        "$value": "{space.0-4375}"
+      },
+      "0-55": {
+        "$type": "dimension",
+        "$value": "{space.0-55}"
+      },
+      "0-5625": {
+        "$type": "dimension",
+        "$value": "{space.0-5625}"
+      },
+      "0-65": {
+        "$type": "dimension",
+        "$value": "{space.0-65}"
+      },
+      "0-6875": {
+        "$type": "dimension",
+        "$value": "{space.0-6875}"
+      },
+      "0-8125": {
+        "$type": "dimension",
+        "$value": "{space.0-8125}"
+      },
+      "0-85": {
+        "$type": "dimension",
+        "$value": "{space.0-85}"
+      },
+      "0-9": {
+        "$type": "dimension",
+        "$value": "{space.0-9}"
+      },
+      "1-125": {
+        "$type": "dimension",
+        "$value": "{space.1-125}"
+      },
+      "1-2": {
+        "$type": "dimension",
+        "$value": "{space.1-2}"
+      },
+      "1-375": {
+        "$type": "dimension",
+        "$value": "{space.1-375}"
+      },
+      "2-25": {
+        "$type": "dimension",
+        "$value": "{space.2-25}"
       }
     }
   }
