@@ -182,8 +182,104 @@
       "$value": "{space.4}"
     },
     "radius": {
-      "$type": "dimension",
-      "$value": "{radius.md}"
+      "xs": {
+        "$type": "dimension",
+        "$value": "{radius.xs}"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{radius.sm}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{radius.md}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{radius.lg}"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{radius.xl}"
+      },
+      "full": {
+        "$type": "dimension",
+        "$value": "{radius.full}"
+      }
+    },
+    "space": {
+      "0": {
+        "$type": "dimension",
+        "$value": "{space.0}"
+      },
+      "0-5": {
+        "$type": "dimension",
+        "$value": "{space.0-5}"
+      },
+      "1": {
+        "$type": "dimension",
+        "$value": "{space.1}"
+      },
+      "1-5": {
+        "$type": "dimension",
+        "$value": "{space.1-5}"
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": "{space.2}"
+      },
+      "2-5": {
+        "$type": "dimension",
+        "$value": "{space.2-5}"
+      },
+      "3": {
+        "$type": "dimension",
+        "$value": "{space.3}"
+      },
+      "3-5": {
+        "$type": "dimension",
+        "$value": "{space.3-5}"
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": "{space.4}"
+      },
+      "5": {
+        "$type": "dimension",
+        "$value": "{space.5}"
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "{space.6}"
+      },
+      "7": {
+        "$type": "dimension",
+        "$value": "{space.7}"
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": "{space.8}"
+      },
+      "10": {
+        "$type": "dimension",
+        "$value": "{space.10}"
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "{space.12}"
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "{space.16}"
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": "{space.20}"
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": "{space.24}"
+      }
     }
   }
 }
