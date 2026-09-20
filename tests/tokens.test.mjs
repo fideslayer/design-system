@@ -14,6 +14,13 @@ test('source validates and aliases resolve recursively in both themes', async ()
     const { combined } = validateTheme(core, source);
     assert.deepEqual(resolve(combined, 'color.focus.ring'), resolve(combined, 'color.accent.default'));
     assert.deepEqual(resolve(combined, 'layout.gap'), { value: 16, unit: 'px' });
+    assert.equal(resolve(combined, 'typography.font-size.body-sm').unit, 'px');
+    assert.equal(resolve(combined, 'typography.font-weight.semibold'), 600);
+    assert.equal(resolve(combined, 'motion.duration.fast'), '160ms');
+    assert.deepEqual(resolve(combined, 'stroke.width.default'), {
+      value: 1,
+      unit: 'px',
+    });
   }
 });
 test('invalid aliases, cycles, types, literals and collisions fail', () => {

@@ -349,5 +349,181 @@
         "$value": "{space.2-25}"
       }
     }
+  },
+  "typography": {
+    "font-size": {
+      "caption": {
+        "$type": "dimension",
+        "$value": "{font-size.caption}"
+      },
+      "label": {
+        "$type": "dimension",
+        "$value": "{font-size.label}"
+      },
+      "body-xs": {
+        "$type": "dimension",
+        "$value": "{font-size.body-xs}"
+      },
+      "body-sm": {
+        "$type": "dimension",
+        "$value": "{font-size.body-sm}"
+      },
+      "body-md": {
+        "$type": "dimension",
+        "$value": "{font-size.body-md}"
+      },
+      "body-lg": {
+        "$type": "dimension",
+        "$value": "{font-size.body-lg}"
+      },
+      "heading-sm": {
+        "$type": "dimension",
+        "$value": "{font-size.heading-sm}"
+      },
+      "heading-md": {
+        "$type": "dimension",
+        "$value": "{font-size.heading-md}"
+      },
+      "heading-lg": {
+        "$type": "dimension",
+        "$value": "{font-size.heading-lg}"
+      },
+      "display-sm": {
+        "$type": "dimension",
+        "$value": "{font-size.display-sm}"
+      },
+      "display-md": {
+        "$type": "dimension",
+        "$value": "{font-size.display-md}"
+      },
+      "display-lg": {
+        "$type": "dimension",
+        "$value": "{font-size.display-lg}"
+      }
+    },
+    "font-weight": {
+      "regular": {
+        "$type": "number",
+        "$value": "{font-weight.regular}"
+      },
+      "medium": {
+        "$type": "number",
+        "$value": "{font-weight.medium}"
+      },
+      "semibold": {
+        "$type": "number",
+        "$value": "{font-weight.semibold}"
+      },
+      "bold": {
+        "$type": "number",
+        "$value": "{font-weight.bold}"
+      },
+      "heavy": {
+        "$type": "number",
+        "$value": "{font-weight.heavy}"
+      }
+    },
+    "line-height": {
+      "compact": {
+        "$type": "number",
+        "$value": "{line-height.compact}"
+      },
+      "default": {
+        "$type": "number",
+        "$value": "{line-height.default}"
+      },
+      "relaxed": {
+        "$type": "number",
+        "$value": "{line-height.relaxed}"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": "{duration.fast}"
+      },
+      "default": {
+        "$type": "duration",
+        "$value": "{duration.default}"
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": "{duration.slow}"
+      }
+    }
+  },
+  "stroke": {
+    "width": {
+      "default": {
+        "$type": "dimension",
+        "$value": "{border-width.default}"
+      },
+      "focus": {
+        "$type": "dimension",
+        "$value": "{border-width.focus}"
+      },
+      "strong": {
+        "$type": "dimension",
+        "$value": "{border-width.strong}"
+      },
+      "heavy": {
+        "$type": "dimension",
+        "$value": "{border-width.heavy}"
+      }
+    }
+  },
+  "component": {
+    "control": {
+      "height": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "{control-height.sm}"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "{control-height.md}"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "{control-height.lg}"
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": "{control-height.xl}"
+        },
+        "2xl": {
+          "$type": "dimension",
+          "$value": "{control-height.2xl}"
+        }
+      },
+      "icon": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "{icon-size.sm}"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "{icon-size.md}"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "{icon-size.lg}"
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": "{icon-size.xl}"
+        },
+        "2xl": {
+          "$type": "dimension",
+          "$value": "{icon-size.2xl}"
+        },
+        "3xl": {
+          "$type": "dimension",
+          "$value": "{icon-size.3xl}"
+        }
+      }
+    }
   }
 }
