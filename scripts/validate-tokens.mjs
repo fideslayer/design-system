@@ -9,7 +9,11 @@ const fail = (message) => { throw new Error(message); };
 export function flatten(node, prefix = '', result = new Map()) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) fail(`Invalid group: ${prefix}`);
   if ('$value' in node) {
-    if (!prefix || !['color', 'dimension'].includes(node.$type)) fail(`Unsupported or missing type: ${prefix}`);
+    if (
+      !prefix ||
+      !["color", "dimension", "number", "duration"].includes(node.$type)
+    )
+      fail(`Unsupported or missing type: ${prefix}`);
     if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
     result.set(prefix, node);
   } else {
@@ -39,6 +43,14 @@ export function resolve(tokens, name, trail = []) {
       !v.components.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
       !Number.isFinite(v.alpha) || v.alpha < 0 || v.alpha > 1 ||
       Object.keys(v).some(k => !['colorSpace', 'components', 'alpha'].includes(k))) fail(`Invalid sRGB color: ${name}`);
+  } else if (token.$type === "number") {
+    if (!Number.isFinite(v)) fail(`Invalid number: ${name}`);
+  } else if (token.$type === "duration") {
+    if (
+      typeof v !== "string" ||
+      !/^\d+(?:\.\d+)?(?:ms|s)$/.test(v)
+    )
+      fail(`Invalid duration: ${name}`);
   } else if (!v || !Number.isFinite(v.value) || v.value < 0 || !['px', 'rem'].includes(v.unit) ||
     Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid dimension: ${name}`);
   return v;
