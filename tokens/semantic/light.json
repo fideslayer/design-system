@@ -347,6 +347,10 @@
       "2-25": {
         "$type": "dimension",
         "$value": "{space.2-25}"
+      },
+      "0-875": {
+        "$type": "dimension",
+        "$value": "{space.0-875}"
       }
     }
   },
