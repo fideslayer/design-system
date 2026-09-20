@@ -1067,6 +1067,13 @@
         "value": 36,
         "unit": "px"
       }
+    },
+    "0-875": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
     }
   },
   "radius": {
