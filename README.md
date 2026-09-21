@@ -35,6 +35,12 @@ Corepack changes are required; if its shim fails, a repository-local fallback is
 `npm exec --yes --package=pnpm@9.15.9 -- pnpm install --frozen-lockfile` (set
 `npm_config_cache="$PWD/.tmp/npm-cache"` to keep its cache in this repository).
 
+## Migration program
+
+[MIGRATIONS.md](MIGRATIONS.md) records the token-ownership migration program,
+its completed phases, and the delivery boundary for upcoming consumer work.
+[CONTRIBUTING.md](CONTRIBUTING.md) defines the contribution workflow.
+
 ## Consumer use
 
 This private package is not published. Use an authenticated checkout pinned to
