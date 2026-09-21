@@ -4,7 +4,7 @@
 
 `tokens/` is the sole authority for FidesLayer token names, aliases, and values. `build/` is generated consumer output and must not be edited manually. Keep reusable design decisions in this repository; consumers use generated `--fl-*` tokens directly and must not add aliases or local token authorities.
 
-Read [DESIGN.md](DESIGN.md) for governance and [MIGRATIONS.md](MIGRATIONS.md) before starting a migration. The migration record defines the category order, completed work, and the boundary between shared tokens and local geometry.
+Read [DESIGN.md](DESIGN.md) and [MIGRATIONS.md](MIGRATIONS.md) before starting a migration. `MIGRATIONS.md` is binding for migration work: follow its recorded phase order, ownership boundaries, and delivery requirements. Do not begin an unrecorded or out-of-sequence category without explicit user approval and an update to `MIGRATIONS.md` in the same delivery. The migration record defines the category order, completed work, and the boundary between shared tokens and local geometry.
 
 ## Token changes
 
