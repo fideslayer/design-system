@@ -444,6 +444,10 @@
   },
   "motion": {
     "duration": {
+      "quick": {
+        "$type": "duration",
+        "$value": "{duration.quick}"
+      },
       "fast": {
         "$type": "duration",
         "$value": "{duration.fast}"
@@ -452,9 +456,31 @@
         "$type": "duration",
         "$value": "{duration.default}"
       },
+      "long": {
+        "$type": "duration",
+        "$value": "{duration.long}"
+      },
       "slow": {
         "$type": "duration",
         "$value": "{duration.slow}"
+      },
+      "slower": {
+        "$type": "duration",
+        "$value": "{duration.slower}"
+      }
+    },
+    "easing": {
+      "default": {
+        "$type": "cubicBezier",
+        "$value": "{easing.default}"
+      },
+      "linear": {
+        "$type": "cubicBezier",
+        "$value": "{easing.linear}"
+      },
+      "emphasized": {
+        "$type": "cubicBezier",
+        "$value": "{easing.emphasized}"
       }
     }
   },

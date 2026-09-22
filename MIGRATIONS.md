@@ -14,17 +14,17 @@ Local CSS remains appropriate for intrinsic geometry, content-specific layout, a
 - Theme aliases: Web compatibility aliases were removed; consumers reference generated tokens directly.
 - Shared layout: reusable spacing and radii moved to generated layout tokens.
 - Typography: reusable font sizes, weights, and line heights moved to generated typography tokens in Web.
+- Border widths: reusable border and outline widths moved to generated stroke tokens in Web.
+- Reusable control and icon dimensions: generated component tokens are consumed directly in Web.
 - Enforcement: consumer validation verifies generated token references and blocks newly introduced raw shared layout values. Screenshot policy distinguishes exact value-preserving typography-token substitutions from visual changes while retaining evidence requirements for all other visual source changes.
 
 ## Current and upcoming work
 
 The next phases are intentionally category-specific so each generated API exists before consumer migration and regression enforcement:
 
-1. Border widths.
-2. Reusable control and icon dimensions.
-3. Motion durations and easing.
-4. Shadows and shared elevation decisions.
-5. Responsive and container constraints where they represent reusable system decisions.
+1. Motion durations and easing. The DTCG API must cover every adopted reusable duration and easing before consumer migration begins.
+2. Shadows and shared elevation decisions.
+3. Responsive and container constraints where they represent reusable system decisions.
 
 After each category is migrated, add or extend a changed-CSS guard that blocks new raw values only where a generated replacement exists. Do not convert content-specific geometry, calculations, or breakpoint conditions into generic tokens merely to remove a literal.
 

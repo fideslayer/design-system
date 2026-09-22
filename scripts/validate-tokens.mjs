@@ -11,7 +11,7 @@ export function flatten(node, prefix = '', result = new Map()) {
   if ('$value' in node) {
     if (
       !prefix ||
-      !["color", "dimension", "number", "duration"].includes(node.$type)
+      !["color", "dimension", "number", "duration", "cubicBezier"].includes(node.$type)
     )
       fail(`Unsupported or missing type: ${prefix}`);
     if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
@@ -51,6 +51,9 @@ export function resolve(tokens, name, trail = []) {
       !/^\d+(?:\.\d+)?(?:ms|s)$/.test(v)
     )
       fail(`Invalid duration: ${name}`);
+  } else if (token.$type === "cubicBezier") {
+    if (!Array.isArray(v) || v.length !== 4 || !v.every(Number.isFinite))
+      fail(`Invalid cubic bezier: ${name}`);
   } else if (!v || !Number.isFinite(v.value) || v.value < 0 || !['px', 'rem'].includes(v.unit) ||
     Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid dimension: ${name}`);
   return v;
