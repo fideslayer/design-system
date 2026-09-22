@@ -92,7 +92,13 @@
   --fl-layout-space-8: 32px;
   --fl-motion-duration-default: 220ms;
   --fl-motion-duration-fast: 160ms;
+  --fl-motion-duration-long: 800ms;
+  --fl-motion-duration-quick: 120ms;
   --fl-motion-duration-slow: 900ms;
+  --fl-motion-duration-slower: 1.8s;
+  --fl-motion-easing-default: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --fl-motion-easing-emphasized: cubic-bezier(0.42, 0, 0.58, 1);
+  --fl-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
   --fl-stroke-width-default: 1px;
   --fl-stroke-width-focus: 2px;
   --fl-stroke-width-heavy: 7px;

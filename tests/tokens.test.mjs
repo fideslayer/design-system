@@ -17,6 +17,8 @@ test('source validates and aliases resolve recursively in both themes', async ()
     assert.equal(resolve(combined, 'typography.font-size.body-sm').unit, 'px');
     assert.equal(resolve(combined, 'typography.font-weight.semibold'), 600);
     assert.equal(resolve(combined, 'motion.duration.fast'), '160ms');
+    assert.equal(resolve(combined, 'motion.duration.long'), '800ms');
+    assert.deepEqual(resolve(combined, 'motion.easing.default'), [0.25, 0.1, 0.25, 1]);
     assert.deepEqual(resolve(combined, 'stroke.width.default'), {
       value: 1,
       unit: 'px',
@@ -30,6 +32,7 @@ test('invalid aliases, cycles, types, literals and collisions fail', () => {
   assert.throws(() => validateTheme(core, { a: token('#fff') }), /must be an alias/);
   assert.throws(() => validateTheme({ a: token('#fff') }, {}), /Invalid sRGB/);
   assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), /Invalid dimension/);
+  assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), /Invalid cubic bezier/);
   assert.throws(() => flatten({ 'bad.name': token('{x}') }), /Invalid token name/);
   assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), /Duplicate/);
   assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), /collision/);
@@ -54,6 +57,7 @@ test('Style Dictionary resolves exact CSS values and adapter references', async 
   assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #f6f8fb;/);
   assert.match(outputs.get('css/dark.css'), /--fl-color-bg-default: #0f1115;/);
   assert.match(outputs.get('css/light.css'), /--fl-layout-gap: 16px;/);
+  assert.match(outputs.get('css/light.css'), /--fl-motion-easing-default: cubic-bezier\(0\.25, 0\.1, 0\.25, 1\);/);
   for (const theme of ['light','dark']) {
     const css = outputs.get(`css/${theme}.css`);
     assert.doesNotMatch(css, /undefined|\{color\.|--fl-color-neutral/);
