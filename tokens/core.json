@@ -1392,5 +1392,47 @@
       "$type": "cubicBezier",
       "$value": [0.42, 0, 0.58, 1]
     }
+  },
+  "shadow": {
+    "dropdown": {
+      "$type": "shadow",
+      "$value": {
+        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.24 },
+        "offsetX": { "value": 0, "unit": "rem" },
+        "offsetY": { "value": 1, "unit": "rem" },
+        "blur": { "value": 2.5, "unit": "rem" },
+        "spread": { "value": 0, "unit": "rem" }
+      }
+    },
+    "raised": {
+      "$type": "shadow",
+      "$value": {
+        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.14 },
+        "offsetX": { "value": 0, "unit": "rem" },
+        "offsetY": { "value": 1.125, "unit": "rem" },
+        "blur": { "value": 2.75, "unit": "rem" },
+        "spread": { "value": 0, "unit": "rem" }
+      }
+    },
+    "popover": {
+      "$type": "shadow",
+      "$value": {
+        "color": { "colorSpace": "srgb", "components": [0.0588235294, 0.0901960784, 0.1647058824], "alpha": 0.18 },
+        "offsetX": { "value": 0, "unit": "rem" },
+        "offsetY": { "value": 0.75, "unit": "rem" },
+        "blur": { "value": 1.875, "unit": "rem" },
+        "spread": { "value": 0, "unit": "rem" }
+      }
+    },
+    "modal": {
+      "$type": "shadow",
+      "$value": {
+        "color": { "colorSpace": "srgb", "components": [0.0078431373, 0.0235294118, 0.0901960784], "alpha": 0.45 },
+        "offsetX": { "value": 0, "unit": "rem" },
+        "offsetY": { "value": 1.5, "unit": "rem" },
+        "blur": { "value": 5, "unit": "rem" },
+        "spread": { "value": 0, "unit": "rem" }
+      }
+    }
   }
 }

@@ -484,6 +484,12 @@
       }
     }
   },
+  "elevation": {
+    "dropdown": { "$type": "shadow", "$value": "{shadow.dropdown}" },
+    "raised": { "$type": "shadow", "$value": "{shadow.raised}" },
+    "popover": { "$type": "shadow", "$value": "{shadow.popover}" },
+    "modal": { "$type": "shadow", "$value": "{shadow.modal}" }
+  },
   "stroke": {
     "width": {
       "default": {
