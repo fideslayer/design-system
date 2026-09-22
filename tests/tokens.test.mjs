@@ -19,6 +19,7 @@ test('source validates and aliases resolve recursively in both themes', async ()
     assert.equal(resolve(combined, 'motion.duration.fast'), '160ms');
     assert.equal(resolve(combined, 'motion.duration.long'), '800ms');
     assert.deepEqual(resolve(combined, 'motion.easing.default'), [0.25, 0.1, 0.25, 1]);
+    assert.equal(resolve(combined, 'elevation.dropdown').blur.value, 2.5);
     assert.deepEqual(resolve(combined, 'stroke.width.default'), {
       value: 1,
       unit: 'px',

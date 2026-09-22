@@ -11,7 +11,7 @@ export function flatten(node, prefix = '', result = new Map()) {
   if ('$value' in node) {
     if (
       !prefix ||
-      !["color", "dimension", "number", "duration", "cubicBezier"].includes(node.$type)
+      !["color", "dimension", "number", "duration", "cubicBezier", "shadow"].includes(node.$type)
     )
       fail(`Unsupported or missing type: ${prefix}`);
     if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
@@ -54,6 +54,21 @@ export function resolve(tokens, name, trail = []) {
   } else if (token.$type === "cubicBezier") {
     if (!Array.isArray(v) || v.length !== 4 || !v.every(Number.isFinite))
       fail(`Invalid cubic bezier: ${name}`);
+  } else if (token.$type === "shadow") {
+    const shadows = Array.isArray(v) ? v : [v];
+    for (const shadow of shadows) {
+      if (!shadow || typeof shadow !== "object" || Array.isArray(shadow))
+        fail(`Invalid shadow: ${name}`);
+      const { color, offsetX, offsetY, blur, spread } = shadow;
+      if (
+        !color || color.colorSpace !== "srgb" || !Array.isArray(color.components) ||
+        color.components.length !== 3 || !color.components.every(n => Number.isFinite(n) && n >= 0 && n <= 1) ||
+        !Number.isFinite(color.alpha) || color.alpha < 0 || color.alpha > 1 ||
+        ![offsetX, offsetY, blur, spread].every(dimension =>
+          dimension && Number.isFinite(dimension.value) && dimension.value >= 0 && ["px", "rem"].includes(dimension.unit),
+        ) || Object.keys(shadow).some(k => !["color", "offsetX", "offsetY", "blur", "spread"].includes(k))
+      ) fail(`Invalid shadow: ${name}`);
+    }
   } else if (!v || !Number.isFinite(v.value) || v.value < 0 || !['px', 'rem'].includes(v.unit) ||
     Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid dimension: ${name}`);
   return v;
