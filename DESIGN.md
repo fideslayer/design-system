@@ -54,6 +54,14 @@ Use status `text` with its `bg`; danger also offers `panel`, `text-soft` and
 neutral text aliases muted text. Borders convey decoration, not text contrast.
 Do not encode status by color alone.
 
+## Swiss palette
+
+The owner chose the Swiss editorial direction in Figma on 2026-12-09: white
+paper, ink text, thin rules, and one signal color. `color.ink`, `color.paper`,
+`color.muted`, `color.rule` and `color.go` carry it. Their Figma variables
+share these names (`color/ink`, ...). `rule` is decorative and makes no text
+contrast promise; tests enforce 4.5:1 for ink, muted and go on paper.
+
 ## Themes and accessibility
 
 Light is the fallback on `:root`. Set `data-theme="light"` or `data-theme="dark"`
@@ -80,9 +88,9 @@ Use a visible outline (for example 2px with 2px offset) with the focus token.
 ## Starlight boundary
 
 The generated adapter maps Starlight surface, text, gray, hairline and accent
-properties to public semantic CSS variables. `text-accent` maps to the link
-role; the existing accent ramp stays neutral because an action hover color does
-not define a Starlight accent-high text role. It imports the theme foundation
+properties to the Swiss roles (`ink`, `paper`, `muted`, `rule`). `text-accent`
+and the accent ramp map to `ink`: links stay underlined ink, and `go` stays the
+one signal color (current page, GO verdicts). It imports the theme foundation
 through its combined entry point. Starlight's `white` and `black` properties are
 theme-relative foreground/background endpoints, not literal fixed colors.
 The adapter does not govern Starlight status/asides, syntax highlighting,

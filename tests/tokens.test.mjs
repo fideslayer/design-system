@@ -53,6 +53,15 @@ test('provisional text, action and focus pairs meet contrast targets', () => {
     }
   }
 });
+test('Swiss ink, muted and go text meet 4.5:1 on paper in both themes', () => {
+  for (const source of themeSources) {
+    const { combined } = validateTheme(core, source);
+    for (const fg of ['ink', 'muted', 'go']) {
+      const values = [fg, 'paper'].map(n => luminance(resolve(combined, `color.${n}`))).sort((a,b) => a-b);
+      assert.ok((values[1]+0.05)/(values[0]+0.05) >= 4.5, `${fg} on paper`);
+    }
+  }
+});
 test('Style Dictionary resolves exact CSS values and adapter references', async () => {
   const outputs = await generate();
   assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #f6f8fb;/);
@@ -114,7 +123,7 @@ test('every Web theme variable resolves to its exact original baseline value and
       assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
     }
   }
-  assert.equal(starlightMap['text-accent'], 'color-link-default');
+  assert.equal(starlightMap['text-accent'], 'color-ink');
 });
 test('Web action, link and status contrast; explicit provisional dark hover exception', () => {
   const ratio = (combined, fg, bg) => {
