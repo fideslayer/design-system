@@ -174,6 +174,26 @@
           "$value": "{color.web.hex-4b5563}"
         }
       }
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-111111}"
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "{color.neutral.0}"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-5c5c5c}"
+    },
+    "rule": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-bdbdbd}"
+    },
+    "go": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-0b7a3e}"
     }
   },
   "layout": {
@@ -439,6 +459,16 @@
       "relaxed": {
         "$type": "number",
         "$value": "{line-height.relaxed}"
+      }
+    },
+    "font-family": {
+      "body": {
+        "$type": "fontFamily",
+        "$value": "{font-family.sans}"
+      },
+      "code": {
+        "$type": "fontFamily",
+        "$value": "{font-family.mono}"
       }
     }
   },

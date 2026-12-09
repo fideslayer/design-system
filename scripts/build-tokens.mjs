@@ -3,28 +3,30 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { themes, validateSources } from './validate-tokens.mjs';
 
+// Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
+// and accent-low deliberately equal paper (same as bg).
 export const starlightMap = {
-  'bg': 'color-bg-default',
-  'bg-nav': 'color-bg-subtle',
-  'bg-sidebar': 'color-bg-subtle',
-  'bg-inline-code': 'color-bg-inset',
-  'text': 'color-text-default',
-  'text-accent': 'color-link-default',
-  'white': 'color-text-default',
-  'black': 'color-bg-default',
-  'gray-1': 'color-text-default',
-  'gray-2': 'color-text-default',
-  'gray-3': 'color-text-muted',
-  'gray-4': 'color-border-strong',
-  'gray-5': 'color-border-default',
-  'gray-6': 'color-bg-subtle',
-  'gray-7': 'color-bg-inset',
-  'hairline': 'color-border-default',
-  'hairline-light': 'color-border-default',
-  'hairline-shade': 'color-border-strong',
-  'accent': 'color-accent-default',
-  'accent-low': 'color-accent-subtle',
-  'accent-high': 'color-accent-hover',
+  'bg': 'color-paper',
+  'bg-nav': 'color-paper',
+  'bg-sidebar': 'color-paper',
+  'bg-inline-code': 'color-paper',
+  'text': 'color-ink',
+  'text-accent': 'color-ink',
+  'white': 'color-ink',
+  'black': 'color-paper',
+  'gray-1': 'color-ink',
+  'gray-2': 'color-ink',
+  'gray-3': 'color-muted',
+  'gray-4': 'color-muted',
+  'gray-5': 'color-rule',
+  'gray-6': 'color-paper',
+  'gray-7': 'color-paper',
+  'hairline': 'color-rule',
+  'hairline-light': 'color-rule',
+  'hairline-shade': 'color-ink',
+  'accent': 'color-ink',
+  'accent-low': 'color-paper',
+  'accent-high': 'color-ink',
 };
 const header = '/* Generated from tokens/ by Style Dictionary. Do not edit. */\n';
 StyleDictionary.registerFormat({

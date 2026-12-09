@@ -16,6 +16,8 @@ test('source validates and aliases resolve recursively in both themes', async ()
     assert.deepEqual(resolve(combined, 'layout.gap'), { value: 16, unit: 'px' });
     assert.equal(resolve(combined, 'typography.font-size.body-sm').unit, 'px');
     assert.equal(resolve(combined, 'typography.font-weight.semibold'), 600);
+    assert.equal(resolve(combined, 'typography.font-family.body')[0], 'Inter');
+    assert.equal(resolve(combined, 'typography.font-family.code').at(-1), 'monospace');
     assert.equal(resolve(combined, 'motion.duration.fast'), '160ms');
     assert.equal(resolve(combined, 'motion.duration.long'), '800ms');
     assert.deepEqual(resolve(combined, 'motion.easing.default'), [0.25, 0.1, 0.25, 1]);
@@ -34,6 +36,8 @@ test('invalid aliases, cycles, types, literals and collisions fail', () => {
   assert.throws(() => validateTheme({ a: token('#fff') }, {}), /Invalid sRGB/);
   assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), /Invalid dimension/);
   assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), /Invalid cubic bezier/);
+  assert.throws(() => validateTheme({ a: token([], 'fontFamily') }, {}), /Invalid font family/);
+  assert.throws(() => validateTheme({ a: token(['Inter', ''], 'fontFamily') }, {}), /Invalid font family/);
   assert.throws(() => flatten({ 'bad.name': token('{x}') }), /Invalid token name/);
   assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), /Duplicate/);
   assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), /collision/);
@@ -53,12 +57,26 @@ test('provisional text, action and focus pairs meet contrast targets', () => {
     }
   }
 });
+const ratio = (combined, fg, bg) => {
+  const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
+  return (hi + 0.05) / (lo + 0.05);
+};
+test('Swiss ink, muted and go text meet 4.5:1 on paper in both themes', () => {
+  for (const source of themeSources) {
+    const { combined } = validateTheme(core, source);
+    for (const fg of ['ink', 'muted', 'go']) {
+      assert.ok(ratio(combined, fg, 'paper') >= 4.5, `${fg} on paper`);
+    }
+    assert.ok(ratio(combined, 'paper', 'ink') >= 4.5, 'paper on ink (adapter white/black)');
+  }
+});
 test('Style Dictionary resolves exact CSS values and adapter references', async () => {
   const outputs = await generate();
   assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #f6f8fb;/);
   assert.match(outputs.get('css/dark.css'), /--fl-color-bg-default: #0f1115;/);
   assert.match(outputs.get('css/light.css'), /--fl-layout-gap: 16px;/);
   assert.match(outputs.get('css/light.css'), /--fl-motion-easing-default: cubic-bezier\(0\.25, 0\.1, 0\.25, 1\);/);
+  assert.match(outputs.get('css/light.css'), /--fl-typography-font-family-code: ui-monospace, .*'Liberation Mono', 'Courier New', monospace;/);
   for (const theme of ['light','dark']) {
     const css = outputs.get(`css/${theme}.css`);
     assert.doesNotMatch(css, /undefined|\{color\.|--fl-color-neutral/);
@@ -114,13 +132,9 @@ test('every Web theme variable resolves to its exact original baseline value and
       assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
     }
   }
-  assert.equal(starlightMap['text-accent'], 'color-link-default');
+  assert.equal(starlightMap['text-accent'], 'color-ink');
 });
 test('Web action, link and status contrast; explicit provisional dark hover exception', () => {
-  const ratio = (combined, fg, bg) => {
-    const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
-    return (hi + 0.05) / (lo + 0.05);
-  };
   for (const [i, source] of themeSources.entries()) {
     const { combined } = validateTheme(core, source);
     const pairs = [

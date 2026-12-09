@@ -11,7 +11,7 @@ export function flatten(node, prefix = '', result = new Map()) {
   if ('$value' in node) {
     if (
       !prefix ||
-      !["color", "dimension", "number", "duration", "cubicBezier", "shadow"].includes(node.$type)
+      !["color", "dimension", "number", "duration", "cubicBezier", "shadow", "fontFamily"].includes(node.$type)
     )
       fail(`Unsupported or missing type: ${prefix}`);
     if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
@@ -54,6 +54,10 @@ export function resolve(tokens, name, trail = []) {
   } else if (token.$type === "cubicBezier") {
     if (!Array.isArray(v) || v.length !== 4 || !v.every(Number.isFinite))
       fail(`Invalid cubic bezier: ${name}`);
+  } else if (token.$type === "fontFamily") {
+    const names = Array.isArray(v) ? v : [v];
+    if (!names.length || !names.every(n => typeof n === "string" && n.trim()))
+      fail(`Invalid font family: ${name}`);
   } else if (token.$type === "shadow") {
     const shadows = Array.isArray(v) ? v : [v];
     for (const shadow of shadows) {
