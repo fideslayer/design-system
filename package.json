@@ -10,9 +10,11 @@
     "validate": "node scripts/validate-tokens.mjs",
     "test": "node --test",
     "check:generated": "node scripts/build-tokens.mjs --check",
-    "check": "pnpm validate && pnpm test && pnpm check:generated && pnpm build"
+    "lint": "eslint .",
+    "check": "pnpm lint && pnpm validate && pnpm test && pnpm check:generated && pnpm build"
   },
   "devDependencies": {
+    "eslint-config-agent": "^3.1.0",
     "style-dictionary": "^5.5.3"
   },
   "engines": {
