@@ -13,7 +13,7 @@ Local CSS remains appropriate for intrinsic geometry, content-specific layout, a
 - Theme colors: Web and Docs consume generated semantic theme tokens. The currently adopted Web palette is a provisional baseline; palette definitions are maintained only in token source.
 - Theme aliases: Web compatibility aliases were removed; consumers reference generated tokens directly.
 - Shared layout: reusable spacing and radii moved to generated layout tokens.
-- Typography: reusable font sizes, weights, and line heights moved to generated typography tokens in Web.
+- Typography: reusable font sizes, weights, and line heights moved to generated typography tokens in Web. Font-family roles for body and code text are published as generated typography tokens; Web and Figma adoption follow the token merge.
 - Border widths: reusable border and outline widths moved to generated stroke tokens in Web.
 - Reusable control and icon dimensions: generated component tokens are consumed directly in Web.
 - Enforcement: consumer validation verifies generated token references and blocks newly introduced raw shared layout values. Screenshot policy distinguishes exact value-preserving typography-token substitutions from visual changes while retaining evidence requirements for all other visual source changes.

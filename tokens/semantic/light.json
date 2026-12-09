@@ -440,6 +440,16 @@
         "$type": "number",
         "$value": "{line-height.relaxed}"
       }
+    },
+    "font-family": {
+      "body": {
+        "$type": "fontFamily",
+        "$value": "{font-family.sans}"
+      },
+      "code": {
+        "$type": "fontFamily",
+        "$value": "{font-family.mono}"
+      }
     }
   },
   "motion": {
