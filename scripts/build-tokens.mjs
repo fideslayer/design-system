@@ -3,6 +3,8 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { themes, validateSources } from './validate-tokens.mjs';
 
+// Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
+// and accent-low deliberately equal paper (same as bg).
 export const starlightMap = {
   'bg': 'color-paper',
   'bg-nav': 'color-paper',

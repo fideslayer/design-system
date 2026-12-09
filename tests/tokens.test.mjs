@@ -53,13 +53,17 @@ test('provisional text, action and focus pairs meet contrast targets', () => {
     }
   }
 });
+const ratio = (combined, fg, bg) => {
+  const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
+  return (hi + 0.05) / (lo + 0.05);
+};
 test('Swiss ink, muted and go text meet 4.5:1 on paper in both themes', () => {
   for (const source of themeSources) {
     const { combined } = validateTheme(core, source);
     for (const fg of ['ink', 'muted', 'go']) {
-      const values = [fg, 'paper'].map(n => luminance(resolve(combined, `color.${n}`))).sort((a,b) => a-b);
-      assert.ok((values[1]+0.05)/(values[0]+0.05) >= 4.5, `${fg} on paper`);
+      assert.ok(ratio(combined, fg, 'paper') >= 4.5, `${fg} on paper`);
     }
+    assert.ok(ratio(combined, 'paper', 'ink') >= 4.5, 'paper on ink (adapter white/black)');
   }
 });
 test('Style Dictionary resolves exact CSS values and adapter references', async () => {
@@ -126,10 +130,6 @@ test('every Web theme variable resolves to its exact original baseline value and
   assert.equal(starlightMap['text-accent'], 'color-ink');
 });
 test('Web action, link and status contrast; explicit provisional dark hover exception', () => {
-  const ratio = (combined, fg, bg) => {
-    const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
-    return (hi + 0.05) / (lo + 0.05);
-  };
   for (const [i, source] of themeSources.entries()) {
     const { combined } = validateTheme(core, source);
     const pairs = [

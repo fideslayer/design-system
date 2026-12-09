@@ -1,6 +1,6 @@
 # FidesLayer design contract
 
-Status: **provisional FidesLayer palette adopted from current Web**, not an approved brand identity. Values will change.
+Status: **provisional FidesLayer palette adopted from current Web**, not an approved brand identity. Values will change. The Swiss roles (`ink`, `paper`, `muted`, `rule`, `go`) are owner-approved (2026-12-09); the rest stays provisional.
 
 ## Authority and change rules
 
@@ -46,7 +46,7 @@ content, `color.border.*` for separators, `color.accent.*` for neutral actions,
 `text.on-accent` is paired with `accent.default` or `accent.hover`; it is not
 normal body text. Accent means interaction emphasis, not approved brand color.
 Primary actions use `color.action.primary.default` / `hover` with
-`color.text.on-primary`; links use `color.link.default`. Existing neutral
+`color.text.on-primary`; links use `color.link.default` (the Starlight adapter uses `ink`, underlined, for links; Web keeps `color.link.default`). Existing neutral
 `accent.*`, `text.on-accent` and focus roles retain their values. Status roles
 live under `color.status.{running,initializing,success,warning,danger,neutral}`.
 Use status `text` with its `bg`; danger also offers `panel`, `text-soft` and
@@ -89,14 +89,18 @@ Use a visible outline (for example 2px with 2px offset) with the focus token.
 
 The generated adapter maps Starlight surface, text, gray, hairline and accent
 properties to the Swiss roles (`ink`, `paper`, `muted`, `rule`). `text-accent`
-and the accent ramp map to `ink`: links stay underlined ink, and `go` stays the
-one signal color (current page, GO verdicts). It imports the theme foundation
+and the accent ramp map to `ink`: links stay underlined ink. The adapter maps no
+Starlight property to `go`; `go` is reserved as the one signal color that sites
+apply directly (GO verdicts, current-page marker). It imports the theme foundation
 through its combined entry point. Starlight's `white` and `black` properties are
 theme-relative foreground/background endpoints, not literal fixed colors.
 The adapter does not govern Starlight status/asides, syntax highlighting,
 fonts or component geometry. Those upstream defaults are not FidesLayer brand
 approvals. Review the mapping and both rendered themes when upgrading Starlight;
 this repository tests the CSS contract, not an embedded Starlight application.
+
+Migration: Starlight output changes for every site importing
+`starlight/themes.css`. Surfaces, grays, links and accent now use the Swiss roles.
 
 ## Contribution contract
 
