@@ -73,6 +73,10 @@ export function resolve(tokens, name, trail = []) {
         ) || Object.keys(shadow).some(k => !["color", "offsetX", "offsetY", "blur", "spread"].includes(k))
       ) fail(`Invalid shadow: ${name}`);
     }
+  } else if (name.startsWith('letter-spacing.')) {
+    // Project extension: tracking scales with font size, so letter spacing uses em and may be negative.
+    if (!v || !Number.isFinite(v.value) || v.unit !== 'em' ||
+      Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid letter spacing: ${name}`);
   } else if (!v || !Number.isFinite(v.value) || v.value < 0 || !['px', 'rem'].includes(v.unit) ||
     Object.keys(v).some(k => !['value', 'unit'].includes(k))) fail(`Invalid dimension: ${name}`);
   return v;

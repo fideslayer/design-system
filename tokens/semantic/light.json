@@ -194,6 +194,18 @@
     "go": {
       "$type": "color",
       "$value": "{color.swiss.hex-0b7a3e}"
+    },
+    "nogo": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-d6001c}"
+    },
+    "amber": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-b45309}"
+    },
+    "running": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-1f5fbf}"
     }
   },
   "layout": {
@@ -202,6 +214,10 @@
       "$value": "{space.4}"
     },
     "radius": {
+      "none": {
+        "$type": "dimension",
+        "$value": "{radius.none}"
+      },
       "xs": {
         "$type": "dimension",
         "$value": "{radius.xs}"
@@ -423,6 +439,22 @@
       "display-lg": {
         "$type": "dimension",
         "$value": "{font-size.display-lg}"
+      },
+      "title": {
+        "$type": "dimension",
+        "$value": "{font-size.title}"
+      },
+      "figure": {
+        "$type": "dimension",
+        "$value": "{font-size.figure}"
+      },
+      "verdict": {
+        "$type": "dimension",
+        "$value": "{font-size.verdict}"
+      },
+      "display-xl": {
+        "$type": "dimension",
+        "$value": "{font-size.display-xl}"
       }
     },
     "font-weight": {
@@ -459,6 +491,48 @@
       "relaxed": {
         "$type": "number",
         "$value": "{line-height.relaxed}"
+      },
+      "1": {
+        "$type": "number",
+        "$value": "{line-height.1}"
+      },
+      "0-85": {
+        "$type": "number",
+        "$value": "{line-height.0-85}"
+      },
+      "1-1": {
+        "$type": "number",
+        "$value": "{line-height.1-1}"
+      },
+      "1-3": {
+        "$type": "number",
+        "$value": "{line-height.1-3}"
+      },
+      "1-4": {
+        "$type": "number",
+        "$value": "{line-height.1-4}"
+      }
+    },
+    "letter-spacing": {
+      "tightest": {
+        "$type": "dimension",
+        "$value": "{letter-spacing.tightest}"
+      },
+      "tighter": {
+        "$type": "dimension",
+        "$value": "{letter-spacing.tighter}"
+      },
+      "tight": {
+        "$type": "dimension",
+        "$value": "{letter-spacing.tight}"
+      },
+      "snug": {
+        "$type": "dimension",
+        "$value": "{letter-spacing.snug}"
+      },
+      "wide": {
+        "$type": "dimension",
+        "$value": "{letter-spacing.wide}"
       }
     },
     "font-family": {

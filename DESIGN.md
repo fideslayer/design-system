@@ -1,6 +1,6 @@
 # FidesLayer design contract
 
-Status: **provisional FidesLayer palette adopted from current Web**, not an approved brand identity. Values will change. The Swiss roles (`ink`, `paper`, `muted`, `rule`, `go`) are owner-approved (2026-12-09); the rest stays provisional.
+Status: **provisional FidesLayer palette adopted from current Web**, not an approved brand identity. Values will change. The Swiss roles (`ink`, `paper`, `muted`, `rule`, `go`, `nogo`, `amber`, `running`) and the Swiss type scale are owner-approved (2026-12-09); the rest stays provisional.
 
 ## Authority and change rules
 
@@ -58,9 +58,16 @@ Do not encode status by color alone.
 
 The owner chose the Swiss editorial direction in Figma on 2026-12-09: white
 paper, ink text, thin rules, and one signal color. `color.ink`, `color.paper`,
-`color.muted`, `color.rule` and `color.go` carry it. Their Figma variables
-share these names (`color/ink`, ...). `rule` is decorative and makes no text
-contrast promise; tests enforce 4.5:1 for ink, muted and go on paper.
+`color.muted`, `color.rule` and `color.go` carry it; `color.nogo` is the NO-GO
+signal, `color.amber` the warning signal and `color.running` the in-progress
+signal. Their Figma variables share these names (`color/ink`, ...). `rule` is
+decorative and makes no text contrast promise; tests enforce 4.5:1 for ink,
+muted, go, nogo, amber and running on paper.
+
+The Swiss text styles (Figma `Swiss/*`) compose from typography tokens: sizes
+`title`, `figure`, `verdict` and `display-xl` (Figma `Swiss/display`); numeric
+line heights (`0-85` = 0.85); and letter spacing in em (`tightest` to `wide`),
+which Figma states as percent. `layout.radius.none` gives Swiss square corners.
 
 ## Themes and accessibility
 
