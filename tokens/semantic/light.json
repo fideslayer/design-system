@@ -202,6 +202,10 @@
     "amber": {
       "$type": "color",
       "$value": "{color.swiss.hex-b45309}"
+    },
+    "running": {
+      "$type": "color",
+      "$value": "{color.swiss.hex-1f5fbf}"
     }
   },
   "layout": {

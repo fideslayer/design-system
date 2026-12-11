@@ -65,10 +65,10 @@ const ratio = (combined, fg, bg) => {
   const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
   return (hi + 0.05) / (lo + 0.05);
 };
-test('Swiss ink, muted, go, nogo and amber text meet 4.5:1 on paper in both themes', () => {
+test('Swiss ink, muted, go, nogo, amber and running text meet 4.5:1 on paper in both themes', () => {
   for (const source of themeSources) {
     const { combined } = validateTheme(core, source);
-    for (const fg of ['ink', 'muted', 'go', 'nogo', 'amber']) {
+    for (const fg of ['ink', 'muted', 'go', 'nogo', 'amber', 'running']) {
       assert.ok(ratio(combined, fg, 'paper') >= 4.5, `${fg} on paper`);
     }
     assert.ok(ratio(combined, 'paper', 'ink') >= 4.5, 'paper on ink (adapter white/black)');
