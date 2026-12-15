@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "eslint-config-agent": "^3.1.0",
-    "style-dictionary": "^5.5.3"
+    "style-dictionary": "^5.8.0"
   },
   "engines": {
     "node": ">=22.0.0"
