@@ -75,6 +75,10 @@ test('a source error names its own file and keeps the cause', async () => {
         error.code === code && error.details.sourceFile === file && error.cause.code === code);
       await writeFile(file, original);
     }
+    const file = 'tokens/semantic/dark.json';
+    const dark = JSON.parse(await readFile(file, 'utf8'));
+    await writeFile(file, JSON.stringify({ ...dark, zz: token('{color.neutral.0}') }));
+    await assert.rejects(validateSources(), { code: 'THEME_SIGNATURE_MISMATCH', message: /In "dark" only: zz \(color\)/ });
   } finally {
     process.chdir(cwd);
     await rm(dir, { recursive: true });

@@ -1,6 +1,10 @@
 // Value checks per DTCG $type for the project subset. resolve() in validate-tokens.mjs calls checkValue().
 import { fail } from './errors.mjs';
 
+export const tokenTypes = ['color', 'dimension', 'number', 'duration', 'cubicBezier', 'shadow', 'fontFamily'];
+export const propertyKeys = ['$value', '$type', '$description'];
+export const sourceFiles = ['core.json', 'semantic/dark.json', 'semantic/light.json']; // sorted
+
 export function checkValue(name, token) {
   const v = token.$value;
   if (token.$type === 'color') {

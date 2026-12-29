@@ -43,6 +43,8 @@ jobs:
           echo "$RUNNER_TEMP/$ARCHIVE" >> "$GITHUB_PATH"
       - name: Run linecheck
         run: |
+          set -euo pipefail
+          trap 'echo "::error::linecheck run failed at line $LINENO (run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"' ERR
           # A malformed linecheck.yml does not fail by itself, so the limit must hit a 101-line canary first.
           seq 101 > linecheck-canary.mjs
           out=$(linecheck . 2>&1) || true

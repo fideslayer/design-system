@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { fail, inFile, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
-import { checkValue } from './token-values.mjs';
+import { fail, inFile } from './errors.mjs';
+import { checkValue, propertyKeys, sourceFiles, tokenTypes } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
@@ -11,9 +11,9 @@ export function flatten(node, prefix = '', result = new Map()) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) fail('INVALID_GROUP', { path: prefix });
   if ('$value' in node) {
     if (!prefix) fail('ROOT_TOKEN');
-    if (!tokenTypes.includes(node.$type)) fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
+    if (!tokenTypes.includes(node.$type)) fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type, allowed: tokenTypes });
     const key = Object.keys(node).find(k => !propertyKeys.includes(k));
-    if (key) fail('INVALID_PROPERTY', { path: prefix, key });
+    if (key) fail('INVALID_PROPERTY', { path: prefix, key, allowed: propertyKeys });
     result.set(prefix, node);
   } else {
     for (const [key, value] of Object.entries(node)) {
@@ -79,7 +79,7 @@ export async function validateSources() {
   const read = async file => JSON.parse(await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
-  if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES', { found: inventory });
+  if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES', { found: inventory, allowed: sourceFiles });
   const core = await read('tokens/core.json');
   inFile('tokens/core.json', () => validateTheme(core, {}));
   let light;
@@ -89,8 +89,8 @@ export async function validateSources() {
     inFile(file, () => validatePaletteRoles(roles));
     const current = [...roles].map(([k, v]) => `${k} (${v.$type})`);
     light ??= current;
-    const tokens = [...current.filter(t => !light.includes(t)), ...light.filter(t => !current.includes(t))];
-    if (tokens.length) fail('THEME_SIGNATURE_MISMATCH', { theme, tokens });
+    const missing = light.filter(t => !current.includes(t)), extra = current.filter(t => !light.includes(t));
+    if (missing.length || extra.length) fail('THEME_SIGNATURE_MISMATCH', { theme, missing, extra });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

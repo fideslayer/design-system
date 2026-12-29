@@ -1,16 +1,12 @@
 // All token script errors live here. Add a code to the table before throwing it.
-// validate-tokens.mjs checks against these lists, and the messages print them.
-export const tokenTypes = ['color', 'dimension', 'number', 'duration', 'cubicBezier', 'shadow', 'fontFamily'];
-export const propertyKeys = ['$value', '$type', '$description'];
-export const sourceFiles = ['core.json', 'semantic/dark.json', 'semantic/light.json']; // sorted
 // Value errors name the token, the field, the value received and the expected form.
 const invalid = expected => ({ name, value }) =>
   `Token "${name}" field $value received ${JSON.stringify(value)}; expected ${expected}.`;
 const table = {
   INVALID_GROUP: ({ path }) => `Invalid group "${path}": expected an object of groups or tokens.`,
   ROOT_TOKEN: () => 'The token file root is a token. Put each token under a name inside a group.',
-  UNSUPPORTED_TYPE: ({ path, type }) => `Token "${path}" has $type ${JSON.stringify(type) ?? 'missing'}; allowed: ${tokenTypes.join(', ')}.`,
-  INVALID_PROPERTY: ({ path, key }) => `Token "${path}" has property "${key}"; allowed: ${propertyKeys.join(', ')}.`,
+  UNSUPPORTED_TYPE: ({ path, type, allowed }) => `Token "${path}" has $type ${JSON.stringify(type) ?? 'missing'}; allowed: ${allowed.join(', ')}.`,
+  INVALID_PROPERTY: ({ path, key, allowed }) => `Token "${path}" has property "${key}"; allowed: ${allowed.join(', ')}.`,
   INVALID_NAME: ({ name }) => `Token name "${name}" must be lowercase kebab-case: a-z, 0-9, single hyphens.`,
   CIRCULAR_ALIAS: ({ chain }) => `Circular alias: ${chain}.`,
   UNRESOLVED_ALIAS: ({ name, from }) =>
@@ -31,9 +27,10 @@ const table = {
   MISSING_PALETTE_ROLE: ({ role, type }) => type
     ? `Color palette role "${role}" has $type "${type}"; expected "color".`
     : `Missing color palette role: ${role}.`,
-  UNEXPECTED_SOURCES: ({ found }) =>
-    `Unexpected token source files: found ${found.join(', ') || 'none'}. Allowed: ${sourceFiles.join(', ')}.`,
-  THEME_SIGNATURE_MISMATCH: ({ theme, tokens }) => `Theme "${theme}" token names or types differ from light: ${tokens.join(', ')}.`,
+  UNEXPECTED_SOURCES: ({ found, allowed }) =>
+    `Unexpected token source files: found ${found.join(', ') || 'none'}. Allowed: ${allowed.join(', ')}.`,
+  THEME_SIGNATURE_MISMATCH: ({ theme, missing, extra }) => `Theme "${theme}" token names or types differ from "light". ` +
+    `In "light" only: ${missing.join(', ') || 'none'}. In "${theme}" only: ${extra.join(', ') || 'none'}.`,
   MISSING_ADAPTER_TOKEN: ({ token }) => `Starlight adapter maps to missing semantic token: ${token}.`,
   GENERATED_INVENTORY: ({ actual, expected }) => `Generated file inventory differs: build/ has ${actual.join(', ') || 'none'}; ` +
     `expected ${expected.join(', ')}. Run pnpm build and remove obsolete artifacts.`,
