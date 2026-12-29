@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flatten, resolve, validateTheme, validateSources } from '../scripts/validate-tokens.mjs';
+import { fail } from '../scripts/errors.mjs';
 import { core, themeSources } from './helpers.mjs';
 const token = ($value, $type = 'color') => ({ $type, $value });
 
@@ -45,4 +46,13 @@ test('invalid aliases, cycles, types, literals and collisions fail', () => {
 test('value errors carry the received value and the expected form', () => {
   assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}),
     ({ message }) => message.includes('"4px"') && message.includes('unit px or rem'));
+});
+test('remaining error codes and unknown codes are reported', () => {
+  assert.throws(() => flatten({ a: 1 }), { code: 'INVALID_GROUP' });
+  assert.throws(() => flatten({ a: token('x', 'nope') }), { code: 'UNSUPPORTED_TYPE' });
+  assert.throws(() => flatten({ a: { ...token('#fff'), extra: 1 } }), { code: 'INVALID_PROPERTY' });
+  assert.throws(() => validateTheme({ a: token('1', 'number') }, {}), { code: 'INVALID_NUMBER' });
+  assert.throws(() => validateTheme({ a: token('fast', 'duration') }, {}), { code: 'INVALID_DURATION' });
+  assert.throws(() => validateTheme({ a: token({}, 'shadow') }, {}), { code: 'INVALID_SHADOW' });
+  assert.throws(() => fail('NO_SUCH_CODE'), { message: /NO_SUCH_CODE/ });
 });

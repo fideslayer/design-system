@@ -31,8 +31,9 @@ const table = {
 };
 
 export class TokenError extends Error {
-  constructor(code, details = {}, options) {
-    super(table[code](details), options);
+  constructor(code, details = {}) {
+    if (!Object.hasOwn(table, code)) throw new Error(`Unknown token error code "${code}".`);
+    super(table[code](details));
     this.name = 'TokenError';
     this.code = code;
   }
