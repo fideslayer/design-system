@@ -77,7 +77,8 @@ async function files(dir, prefix = '') {
 export async function checkGenerated(outputs) {
   outputs ??= await generate();
   const actual = await files('build');
-  if (JSON.stringify(actual) !== JSON.stringify([...outputs.keys()].sort())) fail('GENERATED_INVENTORY');
+  const expected = [...outputs.keys()].sort();
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) fail('GENERATED_INVENTORY', { actual, expected });
   for (const [file, content] of outputs) {
     if (await readFile(`build/${file}`, 'utf8') !== content) fail('STALE_ARTIFACT', { file });
   }

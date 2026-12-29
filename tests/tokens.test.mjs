@@ -50,6 +50,7 @@ test('value errors carry the received value and the expected form', () => {
 test('remaining error codes and unknown codes are reported', () => {
   assert.throws(() => flatten({ a: 1 }), { code: 'INVALID_GROUP' });
   assert.throws(() => flatten({ a: token('x', 'nope') }), { code: 'UNSUPPORTED_TYPE' });
+  assert.throws(() => flatten(token('x', 'number')), { code: 'ROOT_TOKEN' });
   assert.throws(() => flatten({ a: { ...token('#fff'), extra: 1 } }), { code: 'INVALID_PROPERTY' });
   assert.throws(() => validateTheme({ a: token('1', 'number') }, {}), { code: 'INVALID_NUMBER' });
   assert.throws(() => validateTheme({ a: token('fast', 'duration') }, {}), { code: 'INVALID_DURATION' });

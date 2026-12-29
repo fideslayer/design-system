@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { fail, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
+import { TokenError, fail, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
 import { checkValue } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
@@ -10,8 +10,8 @@ export const alias = /^\{([^{}]+)\}$/;
 export function flatten(node, prefix = '', result = new Map()) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) fail('INVALID_GROUP', { path: prefix });
   if ('$value' in node) {
-    if (!prefix || !tokenTypes.includes(node.$type))
-      fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
+    if (!prefix) fail('ROOT_TOKEN');
+    if (!tokenTypes.includes(node.$type)) fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
     const key = Object.keys(node).find(k => !propertyKeys.includes(k));
     if (key) fail('INVALID_PROPERTY', { path: prefix, key });
     result.set(prefix, node);
@@ -32,8 +32,8 @@ export function resolve(tokens, name, trail = []) {
   const ref = typeof token.$value === 'string' && token.$value.match(alias);
   if (ref) {
     const target = tokens.get(ref[1]);
-    if (!target) fail('UNRESOLVED_ALIAS', { name: ref[1] });
-    if (target.$type !== token.$type) fail('ALIAS_TYPE_MISMATCH', { name });
+    if (!target) fail('UNRESOLVED_ALIAS', { name: ref[1], from: name });
+    if (target.$type !== token.$type) fail('ALIAS_TYPE_MISMATCH', { name, type: token.$type, target: ref[1], targetType: target.$type });
     return resolve(tokens, ref[1], [...trail, name]);
   }
   checkValue(name, token);
@@ -78,12 +78,14 @@ export async function validateSources() {
   const read = async file => JSON.parse(await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
-  if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES');
+  if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES', { found: inventory });
   const core = await read('tokens/core.json');
   let light;
   for (const theme of themes) {
-    const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
-    validatePaletteRoles(roles);
+    const file = `tokens/semantic/${theme}.json`, semantic = await read(file);
+    let roles;
+    try { validatePaletteRoles((roles = validateTheme(core, semantic).roles)); }
+    catch (error) { if (!(error instanceof TokenError)) throw error; fail(error.code, { ...error.details, file }); }
     const current = [...roles].map(([k, v]) => `${k} (${v.$type})`);
     light ??= current;
     const tokens = [...current.filter(t => !light.includes(t)), ...light.filter(t => !current.includes(t))];
