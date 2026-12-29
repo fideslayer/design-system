@@ -18,7 +18,7 @@ const table = {
   INVALID_DURATION: invalid('digits with ms or s, e.g. "160ms"'),
   INVALID_CUBIC_BEZIER: invalid('an array of four finite numbers'),
   INVALID_FONT_FAMILY: invalid('a non-empty list of non-blank font names'),
-  INVALID_SHADOW: invalid('a shadow with color, offsetX, offsetY, blur, spread; sizes in px or rem'),
+  INVALID_SHADOW: invalid('a shadow with color, offsetX, offsetY, blur, spread; offsetX, offsetY, blur and spread 0 or more, in px or rem'),
   INVALID_LETTER_SPACING: invalid('a dimension in em; the value may be negative'),
   INVALID_DIMENSION: invalid('a dimension: value 0 or more, unit px or rem'),
   DUPLICATE_TOKEN: ({ name }) => `Semantic token "${name}" duplicates a core token.`,
