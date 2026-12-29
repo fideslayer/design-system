@@ -16,6 +16,7 @@ for (const script of ['scripts/validate-tokens.mjs', 'scripts/build-tokens.mjs']
       assert.equal(result.status, 1);
       assert.equal(result.stdout, '');
       assert.notEqual(result.stderr, '');
+      assert.match(result.stderr, /^UNEXPECTED_SOURCES: /);
       assert.doesNotMatch(result.stderr, /^\s+at /m);
     } finally {
       await rm(root, { recursive: true, force: true });

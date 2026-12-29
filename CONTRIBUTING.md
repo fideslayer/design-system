@@ -14,6 +14,10 @@ Read [DESIGN.md](DESIGN.md) and [MIGRATIONS.md](MIGRATIONS.md) before starting a
 4. Run `pnpm check` and `git diff --check`.
 5. Open a focused pull request. Do not modify consumers until the design-system change is merged and their pinned submodule can reference that commit.
 
+## Script errors
+
+All token script errors live in `scripts/errors.mjs`. Add a code and its message builder to that table, throw it with `fail(code, details)`, and run every CLI entry through `runCli`. Tests assert codes, not message text.
+
 ## Consumer migrations
 
 1. Update the consumer’s design-system pin after the token PR merges.
