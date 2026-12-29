@@ -43,7 +43,12 @@ jobs:
           echo "$RUNNER_TEMP/$ARCHIVE" >> "$GITHUB_PATH"
       - name: Run linecheck
         run: |
-          linecheck . || { echo "::error::a source file is over 100 lines; split it by responsibility (see linecheck.yml) (run $GITHUB_RUN_ID)"; exit 1; }
+          # A malformed linecheck.yml does not fail by itself, so the limit must hit a 101-line canary first.
+          seq 101 > linecheck-canary.mjs
+          out=$(linecheck . 2>&1) || true
+          rm linecheck-canary.mjs
+          grep -q 'linecheck-canary.mjs: 101 lines (error threshold: 100)' <<<"$out" || { echo "$out"; echo "::error::linecheck did not apply the 100-line rule; fix linecheck.yml, or read the linecheck output above (run $GITHUB_RUN_ID)"; exit 1; }
+          linecheck . || { rc=$?; echo "::error::linecheck failed with exit $rc; read its output above; if a file is over 100 lines, split it (run $GITHUB_RUN_ID)"; exit "$rc"; }
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate
       - run: pnpm test

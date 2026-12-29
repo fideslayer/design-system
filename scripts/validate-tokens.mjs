@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { TokenError, fail, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
+import { fail, inFile, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
 import { checkValue } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
@@ -70,7 +70,8 @@ export const paletteRoles = [
 ].map(role => `color.${role}`);
 export function validatePaletteRoles(roles) {
   for (const role of paletteRoles) {
-    if (roles.get(role)?.$type !== 'color') fail('MISSING_PALETTE_ROLE', { role });
+    const type = roles.get(role)?.$type;
+    if (type !== 'color') fail('MISSING_PALETTE_ROLE', { role, type });
   }
 }
 
@@ -80,12 +81,12 @@ export async function validateSources() {
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
   if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES', { found: inventory });
   const core = await read('tokens/core.json');
+  inFile('tokens/core.json', () => validateTheme(core, {}));
   let light;
   for (const theme of themes) {
     const file = `tokens/semantic/${theme}.json`, semantic = await read(file);
-    let roles;
-    try { validatePaletteRoles((roles = validateTheme(core, semantic).roles)); }
-    catch (error) { if (!(error instanceof TokenError)) throw error; fail(error.code, { ...error.details, file }); }
+    const { roles } = inFile(file, () => validateTheme(core, semantic));
+    inFile(file, () => validatePaletteRoles(roles));
     const current = [...roles].map(([k, v]) => `${k} (${v.$type})`);
     light ??= current;
     const tokens = [...current.filter(t => !light.includes(t)), ...light.filter(t => !current.includes(t))];

@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flatten, resolve, validateTheme, validateSources } from '../scripts/validate-tokens.mjs';
+import { flatten, resolve, validateTheme, validateSources, validatePaletteRoles, paletteRoles } from '../scripts/validate-tokens.mjs';
 import { fail } from '../scripts/errors.mjs';
 import { core, themeSources } from './helpers.mjs';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const token = ($value, $type = 'color') => ({ $type, $value });
 
 test('source validates and aliases resolve recursively in both themes', async () => {
@@ -56,4 +59,28 @@ test('remaining error codes and unknown codes are reported', () => {
   assert.throws(() => validateTheme({ a: token('fast', 'duration') }, {}), { code: 'INVALID_DURATION' });
   assert.throws(() => validateTheme({ a: token({}, 'shadow') }, {}), { code: 'INVALID_SHADOW' });
   assert.throws(() => fail('NO_SUCH_CODE'), { code: 'UNKNOWN_CODE', message: /NO_SUCH_CODE/ });
+});
+test('a source error names its own file and keeps the cause', async () => {
+  const cwd = process.cwd(), dir = await mkdtemp(join(tmpdir(), 'tokens-'));
+  await cp('tokens', join(dir, 'tokens'), { recursive: true });
+  process.chdir(dir);
+  try {
+    for (const [file, code, zz] of [
+      ['tokens/core.json', 'INVALID_NUMBER', token('x', 'number')],
+      ['tokens/semantic/dark.json', 'UNRESOLVED_ALIAS', token('{missing}')],
+    ]) {
+      const original = await readFile(file, 'utf8');
+      await writeFile(file, JSON.stringify({ ...JSON.parse(original), zz }));
+      await assert.rejects(validateSources(), error =>
+        error.code === code && error.details.sourceFile === file && error.cause.code === code);
+      await writeFile(file, original);
+    }
+  } finally {
+    process.chdir(cwd);
+    await rm(dir, { recursive: true });
+  }
+});
+test('a palette role with a wrong type carries that type', () => {
+  assert.throws(() => validatePaletteRoles(new Map([[paletteRoles[0], { $type: 'number' }]])),
+    error => error.code === 'MISSING_PALETTE_ROLE' && error.details.type === 'number');
 });

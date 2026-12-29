@@ -28,7 +28,9 @@ const table = {
   DUPLICATE_TOKEN: ({ name }) => `Semantic token "${name}" duplicates a core token.`,
   SEMANTIC_NOT_ALIAS: ({ name }) => `Semantic token "${name}" must be an alias to a core token.`,
   CSS_NAME_COLLISION: ({ name }) => `Token "${name}" maps to a CSS name that another token already uses.`,
-  MISSING_PALETTE_ROLE: ({ role }) => `Missing color palette role: ${role}.`,
+  MISSING_PALETTE_ROLE: ({ role, type }) => type
+    ? `Color palette role "${role}" has $type "${type}"; expected "color".`
+    : `Missing color palette role: ${role}.`,
   UNEXPECTED_SOURCES: ({ found }) =>
     `Unexpected token source files: found ${found.join(', ') || 'none'}. Allowed: ${sourceFiles.join(', ')}.`,
   THEME_SIGNATURE_MISMATCH: ({ theme, tokens }) => `Theme "${theme}" token names or types differ from light: ${tokens.join(', ')}.`,
@@ -40,9 +42,10 @@ const table = {
 };
 
 export class TokenError extends Error {
-  constructor(code, details = {}) {
+  constructor(code, details = {}, options) {
     if (!Object.hasOwn(table, code)) throw new TokenError('UNKNOWN_CODE', { code });
-    super(table[code](details) + (details.file ? ` File: ${details.file}.` : ''));
+    // sourceFile, not file: STALE_ARTIFACT already names its own file.
+    super(table[code](details) + (details.sourceFile ? ` File: ${details.sourceFile}.` : ''), options);
     this.details = details;
     this.name = 'TokenError';
     this.code = code;
@@ -50,3 +53,11 @@ export class TokenError extends Error {
 }
 
 export const fail = (code, details) => { throw new TokenError(code, details); };
+
+export function inFile(sourceFile, run) {
+  try { return run(); }
+  catch (error) {
+    if (!(error instanceof TokenError)) throw error;
+    throw new TokenError(error.code, { ...error.details, sourceFile }, { cause: error });
+  }
+}
