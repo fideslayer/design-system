@@ -2,6 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { themes, validateSources } from './validate-tokens.mjs';
+import { runCli } from './errors.mjs';
 
 // Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
 // and accent-low deliberately equal paper (same as bg).
@@ -82,11 +83,13 @@ export async function checkGenerated(outputs) {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const outputs = await generate();
-  if (process.argv.includes('--check')) await checkGenerated(outputs);
-  else for (const [file, content] of outputs) {
-    await mkdir(`build/${file.split('/')[0]}`, { recursive: true });
-    await writeFile(`build/${file}`, content);
-  }
-  console.log(process.argv.includes('--check') ? 'Generated artifacts are current.' : 'Built six deterministic CSS artifacts.');
+  await runCli(async () => {
+    const outputs = await generate();
+    if (process.argv.includes('--check')) await checkGenerated(outputs);
+    else for (const [file, content] of outputs) {
+      await mkdir(`build/${file.split('/')[0]}`, { recursive: true });
+      await writeFile(`build/${file}`, content);
+    }
+    console.log(process.argv.includes('--check') ? 'Generated artifacts are current.' : 'Built six deterministic CSS artifacts.');
+  });
 }

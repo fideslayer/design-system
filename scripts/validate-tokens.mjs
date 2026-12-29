@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { runCli } from './errors.mjs';
 
 export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
@@ -132,6 +133,8 @@ export async function validateSources() {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await validateSources();
-  console.log('Validated DTCG project subset, theme parity, types and recursive aliases.');
+  await runCli(async () => {
+    await validateSources();
+    console.log('Validated DTCG project subset, theme parity, types and recursive aliases.');
+  });
 }
