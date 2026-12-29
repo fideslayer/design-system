@@ -1,26 +1,27 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { fail } from './errors.mjs';
 import { checkValue } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
-const fail = (message) => { throw new Error(message); };
 
 // Deliberately strict project subset of DTCG 2025.10, not a general DTCG validator.
 export function flatten(node, prefix = '', result = new Map()) {
-  if (!node || typeof node !== 'object' || Array.isArray(node)) fail(`Invalid group: ${prefix}`);
+  if (!node || typeof node !== 'object' || Array.isArray(node)) fail('INVALID_GROUP', { path: prefix });
   if ('$value' in node) {
     if (
       !prefix ||
       !["color", "dimension", "number", "duration", "cubicBezier", "shadow", "fontFamily"].includes(node.$type)
     )
-      fail(`Unsupported or missing type: ${prefix}`);
-    if (Object.keys(node).some(k => !['$value', '$type', '$description'].includes(k))) fail(`Invalid token property: ${prefix}`);
+      fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
+    const key = Object.keys(node).find(k => !['$value', '$type', '$description'].includes(k));
+    if (key) fail('INVALID_PROPERTY', { path: prefix, key });
     result.set(prefix, node);
   } else {
     for (const [key, value] of Object.entries(node)) {
       if (key === '$description') continue;
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) fail(`Invalid token name: ${key}`);
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) fail('INVALID_NAME', { name: key });
       flatten(value, prefix ? `${prefix}.${key}` : key, result);
     }
   }
@@ -28,14 +29,14 @@ export function flatten(node, prefix = '', result = new Map()) {
 }
 
 export function resolve(tokens, name, trail = []) {
-  if (trail.includes(name)) fail(`Circular alias: ${[...trail, name].join(' -> ')}`);
+  if (trail.includes(name)) fail('CIRCULAR_ALIAS', { chain: [...trail, name].join(' -> ') });
   const token = tokens.get(name);
-  if (!token) fail(`Unresolved alias: ${name}`);
+  if (!token) fail('UNRESOLVED_ALIAS', { name });
   const ref = typeof token.$value === 'string' && token.$value.match(alias);
   if (ref) {
     const target = tokens.get(ref[1]);
-    if (!target) fail(`Unresolved alias: ${ref[1]}`);
-    if (target.$type !== token.$type) fail(`Alias type mismatch: ${name}`);
+    if (!target) fail('UNRESOLVED_ALIAS', { name: ref[1] });
+    if (target.$type !== token.$type) fail('ALIAS_TYPE_MISMATCH', { name });
     return resolve(tokens, ref[1], [...trail, name]);
   }
   checkValue(name, token);
@@ -45,14 +46,14 @@ export function resolve(tokens, name, trail = []) {
 export function validateTheme(core, semantic) {
   const primitives = flatten(core), roles = flatten(semantic);
   for (const [name, token] of roles) {
-    if (primitives.has(name)) fail(`Duplicate token: ${name}`);
-    if (!alias.test(token.$value)) fail(`Semantic token must be an alias: ${name}`);
+    if (primitives.has(name)) fail('DUPLICATE_TOKEN', { name });
+    if (!alias.test(token.$value)) fail('SEMANTIC_NOT_ALIAS', { name });
   }
   const combined = new Map([...primitives, ...roles]);
   const cssNames = new Set();
   for (const name of combined.keys()) {
     const cssName = name.replaceAll('.', '-');
-    if (cssNames.has(cssName)) fail(`CSS name collision: ${name}`);
+    if (cssNames.has(cssName)) fail('CSS_NAME_COLLISION', { name });
     cssNames.add(cssName);
     resolve(combined, name);
   }
@@ -72,7 +73,7 @@ export const paletteRoles = [
 ].map(role => `color.${role}`);
 export function validatePaletteRoles(roles) {
   for (const role of paletteRoles) {
-    if (roles.get(role)?.$type !== 'color') fail(`Missing color palette role: ${role}`);
+    if (roles.get(role)?.$type !== 'color') fail('MISSING_PALETTE_ROLE', { role });
   }
 }
 
@@ -80,14 +81,14 @@ export async function validateSources() {
   const read = async file => JSON.parse(await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
-  if (JSON.stringify(inventory) !== JSON.stringify(['core.json', 'semantic/dark.json', 'semantic/light.json'])) fail('Unexpected token source inventory');
+  if (JSON.stringify(inventory) !== JSON.stringify(['core.json', 'semantic/dark.json', 'semantic/light.json'])) fail('UNEXPECTED_SOURCES');
   const core = await read('tokens/core.json');
   let signature;
   for (const theme of themes) {
     const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
     validatePaletteRoles(roles);
     const current = JSON.stringify([...roles].map(([k,v]) => [k,v.$type]).sort());
-    if (signature && signature !== current) fail('Theme token names/types differ');
+    if (signature && signature !== current) fail('THEME_SIGNATURE_MISMATCH', { theme });
     signature = current;
   }
 }

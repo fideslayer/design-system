@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, validateTheme } from '../scripts/validate-tokens.mjs';
-import { core, themeSources, luminance, ratio } from './helpers.mjs';
+import { validateTheme } from '../scripts/validate-tokens.mjs';
+import { core, themeSources, ratio } from './helpers.mjs';
 
 test('provisional text, action and focus pairs meet contrast targets', () => {
   for (const source of themeSources) {
@@ -11,8 +11,7 @@ test('provisional text, action and focus pairs meet contrast targets', () => {
       ['text.on-accent','accent.default',4.5], ['text.on-accent','accent.hover',4.5],
       ['focus.ring','bg.default',3],
     ]) {
-      const values = [fg,bg].map(n => luminance(resolve(combined, `color.${n}`))).sort((a,b) => a-b);
-      assert.ok((values[1]+0.05)/(values[0]+0.05) >= min, `${fg} on ${bg}`);
+      assert.ok(ratio(combined, fg, bg) >= min, `${fg} on ${bg}`);
     }
   }
 });

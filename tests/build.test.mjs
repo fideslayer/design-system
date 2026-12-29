@@ -23,7 +23,7 @@ test('committed artifacts match regeneration without rewriting them', async () =
   await checkGenerated();
   const altered = await generate();
   altered.set('css/light.css', 'stale');
-  await assert.rejects(checkGenerated(altered), /Stale artifact/);
+  await assert.rejects(checkGenerated(altered), { code: 'STALE_ARTIFACT' });
   altered.delete('css/light.css');
-  await assert.rejects(checkGenerated(altered), /inventory differs/);
+  await assert.rejects(checkGenerated(altered), { code: 'GENERATED_INVENTORY' });
 });

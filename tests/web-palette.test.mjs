@@ -38,7 +38,7 @@ test('every Web theme variable resolves to its exact original baseline value and
     for (const role of new Set(Object.values(webPalette.mapping))) {
       const missing = new Map(roles);
       missing.delete(role);
-      assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
+      assert.throws(() => validatePaletteRoles(missing), { code: 'MISSING_PALETTE_ROLE' });
     }
   }
   assert.equal(starlightMap['text-accent'], 'color-ink');
