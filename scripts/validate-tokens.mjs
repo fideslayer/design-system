@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { fail } from './errors.mjs';
+import { fail, propertyKeys, sourceFiles, tokenTypes } from './errors.mjs';
 import { checkValue } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
@@ -10,12 +10,9 @@ export const alias = /^\{([^{}]+)\}$/;
 export function flatten(node, prefix = '', result = new Map()) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) fail('INVALID_GROUP', { path: prefix });
   if ('$value' in node) {
-    if (
-      !prefix ||
-      !["color", "dimension", "number", "duration", "cubicBezier", "shadow", "fontFamily"].includes(node.$type)
-    )
+    if (!prefix || !tokenTypes.includes(node.$type))
       fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
-    const key = Object.keys(node).find(k => !['$value', '$type', '$description'].includes(k));
+    const key = Object.keys(node).find(k => !propertyKeys.includes(k));
     if (key) fail('INVALID_PROPERTY', { path: prefix, key });
     result.set(prefix, node);
   } else {
@@ -81,15 +78,16 @@ export async function validateSources() {
   const read = async file => JSON.parse(await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
-  if (JSON.stringify(inventory) !== JSON.stringify(['core.json', 'semantic/dark.json', 'semantic/light.json'])) fail('UNEXPECTED_SOURCES');
+  if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES');
   const core = await read('tokens/core.json');
-  let signature;
+  let light;
   for (const theme of themes) {
     const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
     validatePaletteRoles(roles);
-    const current = JSON.stringify([...roles].map(([k,v]) => [k,v.$type]).sort());
-    if (signature && signature !== current) fail('THEME_SIGNATURE_MISMATCH', { theme });
-    signature = current;
+    const current = [...roles].map(([k, v]) => `${k} (${v.$type})`);
+    light ??= current;
+    const tokens = [...current.filter(t => !light.includes(t)), ...light.filter(t => !current.includes(t))];
+    if (tokens.length) fail('THEME_SIGNATURE_MISMATCH', { theme, tokens });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

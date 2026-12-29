@@ -1,7 +1,7 @@
 name: Design system CI
 on:
+  # No paths filter here: a skipped run would leave a required check pending.
   pull_request:
-    paths-ignore: [".github/workflows/nightly-*.yml", "**/*.md"]
   push:
     branches: [main]
     paths-ignore: [".github/workflows/nightly-*.yml", "**/*.md"]

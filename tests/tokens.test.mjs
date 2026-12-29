@@ -54,5 +54,5 @@ test('remaining error codes and unknown codes are reported', () => {
   assert.throws(() => validateTheme({ a: token('1', 'number') }, {}), { code: 'INVALID_NUMBER' });
   assert.throws(() => validateTheme({ a: token('fast', 'duration') }, {}), { code: 'INVALID_DURATION' });
   assert.throws(() => validateTheme({ a: token({}, 'shadow') }, {}), { code: 'INVALID_SHADOW' });
-  assert.throws(() => fail('NO_SUCH_CODE'), { message: /NO_SUCH_CODE/ });
+  assert.throws(() => fail('NO_SUCH_CODE'), { code: 'UNKNOWN_CODE', message: /NO_SUCH_CODE/ });
 });

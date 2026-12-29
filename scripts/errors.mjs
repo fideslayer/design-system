@@ -1,12 +1,15 @@
 // All token script errors live here. Add a code to the table before throwing it.
-const allowedTypes = 'color, dimension, number, duration, cubicBezier, shadow, fontFamily';
+// validate-tokens.mjs checks against these lists, and the messages print them.
+export const tokenTypes = ['color', 'dimension', 'number', 'duration', 'cubicBezier', 'shadow', 'fontFamily'];
+export const propertyKeys = ['$value', '$type', '$description'];
+export const sourceFiles = ['core.json', 'semantic/dark.json', 'semantic/light.json']; // sorted
 // Value errors name the token, the field, the value received and the expected form.
 const invalid = expected => ({ name, value }) =>
   `Token "${name}" field $value received ${JSON.stringify(value)}; expected ${expected}.`;
 const table = {
   INVALID_GROUP: ({ path }) => `Invalid group "${path}": expected an object of groups or tokens.`,
-  UNSUPPORTED_TYPE: ({ path, type }) => `Token "${path}" has $type ${JSON.stringify(type) ?? 'missing'}; allowed: ${allowedTypes}.`,
-  INVALID_PROPERTY: ({ path, key }) => `Token "${path}" has property "${key}"; allowed: $value, $type, $description.`,
+  UNSUPPORTED_TYPE: ({ path, type }) => `Token "${path}" has $type ${JSON.stringify(type) ?? 'missing'}; allowed: ${tokenTypes.join(', ')}.`,
+  INVALID_PROPERTY: ({ path, key }) => `Token "${path}" has property "${key}"; allowed: ${propertyKeys.join(', ')}.`,
   INVALID_NAME: ({ name }) => `Token name "${name}" must be lowercase kebab-case: a-z, 0-9, single hyphens.`,
   CIRCULAR_ALIAS: ({ chain }) => `Circular alias: ${chain}.`,
   UNRESOLVED_ALIAS: ({ name }) => `Alias target "${name}" does not exist in core or in this theme.`,
@@ -23,16 +26,17 @@ const table = {
   SEMANTIC_NOT_ALIAS: ({ name }) => `Semantic token "${name}" must be an alias to a core token.`,
   CSS_NAME_COLLISION: ({ name }) => `Token "${name}" maps to a CSS name that another token already uses.`,
   MISSING_PALETTE_ROLE: ({ role }) => `Missing color palette role: ${role}.`,
-  UNEXPECTED_SOURCES: () => 'Unexpected token source files. Allowed: core.json, semantic/light.json, semantic/dark.json.',
-  THEME_SIGNATURE_MISMATCH: ({ theme }) => `Theme "${theme}" token names or types differ from light.`,
+  UNEXPECTED_SOURCES: () => `Unexpected token source files. Allowed: ${sourceFiles.join(', ')}.`,
+  THEME_SIGNATURE_MISMATCH: ({ theme, tokens }) => `Theme "${theme}" token names or types differ from light: ${tokens.join(', ')}.`,
   MISSING_ADAPTER_TOKEN: ({ token }) => `Starlight adapter maps to missing semantic token: ${token}.`,
   GENERATED_INVENTORY: () => 'Generated file inventory differs. Run pnpm build and remove obsolete artifacts.',
+  UNKNOWN_CODE: ({ code }) => `Unknown token error code "${code}".`,
   STALE_ARTIFACT: ({ file }) => `Stale artifact: build/${file}. Run pnpm build.`,
 };
 
 export class TokenError extends Error {
   constructor(code, details = {}) {
-    if (!Object.hasOwn(table, code)) throw new Error(`Unknown token error code "${code}".`);
+    if (!Object.hasOwn(table, code)) throw new TokenError('UNKNOWN_CODE', { code });
     super(table[code](details));
     this.name = 'TokenError';
     this.code = code;
