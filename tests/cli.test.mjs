@@ -28,11 +28,12 @@ for (const script of ['scripts/validate-tokens.mjs', 'scripts/build-tokens.mjs']
   });
 }
 
-test('runCli gives an unexpected error the UNEXPECTED_ERROR code and keeps its stack', () => {
+test('runCli gives an unexpected error the UNEXPECTED_ERROR code and a stack under --debug', () => {
   const script = `import { runCli } from ${JSON.stringify(new URL('../scripts/errors.mjs', import.meta.url).href)};
     await runCli(() => { throw new Error('boom'); });`;
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, '--', '--debug'], { encoding: 'utf8' });
   assert.equal(result.status, 1);
-  assert.equal(JSON.parse(result.stderr.split('\n', 1)[0]).code, 'UNEXPECTED_ERROR');
-  assert.match(result.stderr, /^\s+at /m);
+  const line = JSON.parse(result.stderr);
+  assert.equal(line.code, 'UNEXPECTED_ERROR');
+  assert.match(line.stack, /boom/);
 });

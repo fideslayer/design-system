@@ -16,7 +16,7 @@ Read [DESIGN.md](DESIGN.md) and [MIGRATIONS.md](MIGRATIONS.md) before starting a
 
 ## Script errors
 
-All token script errors live in `scripts/errors.mjs`. Add a code and its message builder to that table, throw it with `fail(code, details)`, and run every CLI entry through `runCli`. Tests assert codes, not message text.
+Token script errors use typed codes from `scripts/errors.mjs`. Tests assert codes, not message text.
 
 ## Consumer migrations
 

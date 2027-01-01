@@ -1,8 +1,7 @@
-import StyleDictionary from 'style-dictionary';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { themes, validateSources } from './validate-tokens.mjs';
-import { failedWith, fail, readFailed, runCli } from './errors.mjs';
+import { validateSources } from './validate-tokens.mjs';
+import { coreFile, failedWith, fail, readFailed, runCli, semanticFile, themes } from './errors.mjs';
 
 // Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
 // and accent-low deliberately equal paper (same as bg).
@@ -30,37 +29,42 @@ export const starlightMap = {
   'accent-high': 'color-ink',
 };
 const header = '/* Generated from tokens/ by Style Dictionary. Do not edit. */\n';
-StyleDictionary.registerFormat({
-  name: 'fideslayer/css',
-  format: ({ dictionary, options }) => {
-    const tokens = dictionary.allTokens.filter(t => t.filePath.includes('semantic/'));
-    const names = new Set(tokens.map(t => t.name));
-    const lines = options.adapter
-      ? Object.entries(starlightMap).sort().map(([key, value]) => {
-        if (!names.has(value)) fail('MISSING_ADAPTER_TOKEN', { token: value });
-        return `  --sl-color-${key}: var(--fl-${value});`;
-      })
-      : tokens.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
-        .map(t => `  --fl-${t.name}: ${t.$value};`);
-    return `${header}${options.selector} {\n${lines.join('\n')}\n}\n`;
-  }
-});
+function registerFormat(StyleDictionary) {
+  StyleDictionary.registerFormat({
+    name: 'fideslayer/css',
+    format: ({ dictionary, options }) => {
+      const tokens = dictionary.allTokens.filter(t => t.filePath.includes('semantic/'));
+      const names = new Set(tokens.map(t => t.name));
+      const lines = options.adapter
+        ? Object.entries(starlightMap).sort().map(([key, value]) => {
+          if (!names.has(value)) fail('MISSING_ADAPTER_TOKEN', { token: value });
+          return `  --sl-color-${key}: var(--fl-${value});`;
+        })
+        : tokens.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+          .map(t => `  --fl-${t.name}: ${t.$value};`);
+      return `${header}${options.selector} {\n${lines.join('\n')}\n}\n`;
+    }
+  });
+}
 
 export async function generate() {
   await validateSources();
+  // Loaded here, not at module top, so a missing dependency prints a coded error.
+  const { default: StyleDictionary } = await import('style-dictionary').catch(failedWith('STYLE_DICTIONARY_FAILED'));
+  registerFormat(StyleDictionary);
   const outputs = new Map();
   for (const theme of themes) {
     const selector = theme === 'light' ? ':root,\n:root[data-theme="light"]' : ':root[data-theme="dark"]';
     const sd = new StyleDictionary({
       usesDtcg: true,
-      source: ['tokens/core.json', `tokens/semantic/${theme}.json`],
+      source: [coreFile, semanticFile(theme)].map(file => `tokens/${file}`),
       log: { verbosity: 'silent', errors: { brokenReferences: 'throw' } },
       platforms: { css: { transformGroup: 'css', files: [
         { destination: `css/${theme}.css`, format: 'fideslayer/css', options: { selector } },
         { destination: `starlight/${theme}.css`, format: 'fideslayer/css', options: { selector, adapter: true } },
       ] } },
     });
-    for (const file of await sd.formatPlatform('css').catch(failedWith('STYLE_DICTIONARY_FAILED', { theme }))) {
+    for (const file of await sd.formatPlatform('css').catch(failedWith('STYLE_DICTIONARY_FAILED'))) {
       outputs.set(file.destination, file.output);
     }
   }

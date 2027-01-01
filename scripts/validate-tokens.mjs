@@ -1,8 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { TokenError, dtcgTypes, fail, readFailed, runCli, sourceFiles } from './errors.mjs';
+import { TokenError, coreFile, dtcgTypes, fail, readFailed, runCli, semanticFile, sourceFiles, themes } from './errors.mjs';
 
-export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
 
 // Prefixes a token error with its source file, so the reader finds the bad token.
@@ -10,7 +9,7 @@ const inFile = (file, check) => {
   try {
     return check();
   } catch (error) {
-    if (error instanceof TokenError) error.message = `${file}: ${error.message}`;
+    if (error instanceof TokenError) error.message = `"${file}": ${error.message}`;
     throw error;
   }
 };
@@ -130,7 +129,7 @@ export async function validateSources() {
     try {
       return JSON.parse(text);
     } catch (cause) {
-      throw new TokenError('INVALID_JSON', { file }, { cause });
+      return fail('INVALID_JSON', { file }, { cause });
     }
   };
   const listed = await readdir('tokens', { recursive: true, withFileTypes: true }).catch(readFailed('tokens'));
@@ -139,11 +138,11 @@ export async function validateSources() {
   const extra = inventory.filter(file => !sourceFiles.includes(file));
   const missing = sourceFiles.filter(file => !inventory.includes(file));
   if (extra.length || missing.length) fail('UNEXPECTED_SOURCES', { extra, missing });
-  const core = await read('tokens/core.json');
-  inFile('tokens/core.json', () => validateTheme(core, {}));
+  const core = await read(`tokens/${coreFile}`);
+  inFile(`tokens/${coreFile}`, () => validateTheme(core, {}));
   let first;
   for (const theme of themes) {
-    const file = `tokens/semantic/${theme}.json`;
+    const file = `tokens/${semanticFile(theme)}`;
     const semantic = await read(file);
     const { roles } = inFile(file, () => validateTheme(core, semantic));
     inFile(file, () => validatePaletteRoles(roles));
