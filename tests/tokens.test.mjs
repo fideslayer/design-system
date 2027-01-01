@@ -172,6 +172,11 @@ test('TokenError carries its code and a message that names the cause', () => {
     assert.match(error.message, /"bad\.name"/);
     return true;
   });
+  assert.equal(new TokenError('NOT_A_CODE').message, 'Unknown error code "NOT_A_CODE".');
+});
+
+test('a root-level $value names the real cause, not an empty $type', () => {
+  assert.throws(() => flatten(token('#fff')), { code: 'ROOT_VALUE' });
 });
 
 test('source inventory with 100 extra files rejects after one readdir and no file reads', async () => {
@@ -188,7 +193,8 @@ test('source inventory with 100 extra files rejects after one readdir and no fil
     process.chdir(root);
     await assert.rejects(validateSources(), error => {
       assert.equal(error.code, 'UNEXPECTED_SOURCES');
-      assert.equal(error.message.match(/extra-\d+\.json/g).length, 100);
+      assert.equal(error.message.match(/extra-\d+\.json/g).length, 5);
+      assert.match(error.message, /and 95 more/);
       return true;
     });
     assert.deepEqual(outside, { readdir: 1, readFile: 0 });

@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { themes, validateSources } from './validate-tokens.mjs';
-import { fail, readFailed, runCli } from './errors.mjs';
+import { failedWith, fail, readFailed, runCli } from './errors.mjs';
 
 // Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
 // and accent-low deliberately equal paper (same as bg).
@@ -60,7 +60,9 @@ export async function generate() {
         { destination: `starlight/${theme}.css`, format: 'fideslayer/css', options: { selector, adapter: true } },
       ] } },
     });
-    for (const file of await sd.formatPlatform('css')) outputs.set(file.destination, file.output);
+    for (const file of await sd.formatPlatform('css').catch(failedWith('STYLE_DICTIONARY_FAILED', { theme }))) {
+      outputs.set(file.destination, file.output);
+    }
   }
   outputs.set('css/themes.css', `${header}@import './light.css';\n@import './dark.css';\n`);
   outputs.set('starlight/themes.css', `${header}@import '../css/themes.css';\n@import './light.css';\n@import './dark.css';\n`);
@@ -79,7 +81,7 @@ export async function checkGenerated(outputs) {
   const actual = await files('build');
   const expected = [...outputs.keys()].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    fail('GENERATED_INVENTORY', { extra: actual.filter(file => !expected.includes(file)).join(', ') || 'none', missing: expected.filter(file => !actual.includes(file)).join(', ') || 'none' });
+    fail('GENERATED_INVENTORY', { extra: actual.filter(file => !expected.includes(file)), missing: expected.filter(file => !actual.includes(file)) });
   }
   for (const [file, content] of outputs) {
     if (await readFile(`build/${file}`, 'utf8').catch(readFailed(`build/${file}`)) !== content) fail('STALE_ARTIFACT', { file });
@@ -90,8 +92,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const outputs = await generate();
     if (process.argv.includes('--check')) await checkGenerated(outputs);
     else for (const [file, content] of outputs) {
-      await mkdir(`build/${file.split('/')[0]}`, { recursive: true });
-      await writeFile(`build/${file}`, content);
+      const directory = `build/${file.split('/')[0]}`;
+      await mkdir(directory, { recursive: true }).catch(failedWith('WRITE_FAILED', { file: directory }));
+      await writeFile(`build/${file}`, content).catch(failedWith('WRITE_FAILED', { file: `build/${file}` }));
     }
     console.log(process.argv.includes('--check') ? 'Generated artifacts are current.' : 'Built six deterministic CSS artifacts.');
   });

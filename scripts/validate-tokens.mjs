@@ -1,19 +1,26 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { TokenError, fail, readFailed, runCli } from './errors.mjs';
+import { TokenError, dtcgTypes, fail, readFailed, runCli, sourceFiles } from './errors.mjs';
 
 export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
+
+// Prefixes a token error with its source file, so the reader finds the bad token.
+const inFile = (file, check) => {
+  try {
+    return check();
+  } catch (error) {
+    if (error instanceof TokenError) error.message = `${file}: ${error.message}`;
+    throw error;
+  }
+};
 
 // Deliberately strict project subset of DTCG 2025.10, not a general DTCG validator.
 export function flatten(node, prefix = '', result = new Map()) {
   if (!node || typeof node !== 'object' || Array.isArray(node)) fail('INVALID_GROUP', { path: prefix });
   if ('$value' in node) {
-    if (
-      !prefix ||
-      !["color", "dimension", "number", "duration", "cubicBezier", "shadow", "fontFamily"].includes(node.$type)
-    )
-      fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
+    if (!prefix) fail('ROOT_VALUE');
+    if (!dtcgTypes.includes(node.$type)) fail('UNSUPPORTED_TYPE', { path: prefix, type: node.$type });
     const key = Object.keys(node).find(k => !['$value', '$type', '$description'].includes(k));
     if (key) fail('INVALID_PROPERTY', { path: prefix, key });
     result.set(prefix, node);
@@ -129,22 +136,24 @@ export async function validateSources() {
   const listed = await readdir('tokens', { recursive: true, withFileTypes: true }).catch(readFailed('tokens'));
   const inventory = listed
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
-  const expected = ['core.json', 'semantic/dark.json', 'semantic/light.json'];
-  const extra = inventory.filter(file => !expected.includes(file));
-  const missing = expected.filter(file => !inventory.includes(file));
-  if (extra.length || missing.length) fail('UNEXPECTED_SOURCES', { extra: extra.join(', ') || 'none', missing: missing.join(', ') || 'none' });
+  const extra = inventory.filter(file => !sourceFiles.includes(file));
+  const missing = sourceFiles.filter(file => !inventory.includes(file));
+  if (extra.length || missing.length) fail('UNEXPECTED_SOURCES', { extra, missing });
   const core = await read('tokens/core.json');
+  inFile('tokens/core.json', () => validateTheme(core, {}));
   let first;
   for (const theme of themes) {
-    const { roles } = validateTheme(core, await read(`tokens/semantic/${theme}.json`));
-    validatePaletteRoles(roles);
+    const file = `tokens/semantic/${theme}.json`;
+    const semantic = await read(file);
+    const { roles } = inFile(file, () => validateTheme(core, semantic));
+    inFile(file, () => validatePaletteRoles(roles));
     const types = new Map([...roles].map(([name, token]) => [name, token.$type]));
     if (!first) {
       first = types;
       continue;
     }
     const differing = [...new Set([...first.keys(), ...types.keys()])].filter(name => first.get(name) !== types.get(name)).sort();
-    if (differing.length) fail('THEME_SIGNATURE_MISMATCH', { theme, names: differing.join(', ') });
+    if (differing.length) fail('THEME_SIGNATURE_MISMATCH', { theme, reference: themes[0], names: differing });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
