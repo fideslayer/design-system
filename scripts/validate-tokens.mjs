@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { TokenError, fail, runCli } from './errors.mjs';
+import { TokenError, fail, readFailed, runCli } from './errors.mjs';
 
 export const themes = ['light', 'dark'];
 export const alias = /^\{([^{}]+)\}$/;
@@ -119,14 +119,15 @@ export function validatePaletteRoles(roles) {
 
 export async function validateSources() {
   const read = async file => {
-    const text = await readFile(file, 'utf8');
+    const text = await readFile(file, 'utf8').catch(readFailed(file));
     try {
       return JSON.parse(text);
     } catch (cause) {
       throw new TokenError('INVALID_JSON', { file }, { cause });
     }
   };
-  const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
+  const listed = await readdir('tokens', { recursive: true, withFileTypes: true }).catch(readFailed('tokens'));
+  const inventory = listed
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
   const expected = ['core.json', 'semantic/dark.json', 'semantic/light.json'];
   const extra = inventory.filter(file => !expected.includes(file));

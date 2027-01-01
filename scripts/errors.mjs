@@ -26,6 +26,7 @@ const table = {
   MISSING_ADAPTER_TOKEN: ({ token }) => `Starlight adapter maps to missing semantic token: ${token}.`,
   GENERATED_INVENTORY: ({ extra, missing }) => `Generated file inventory differs. Extra in build/: ${extra}. Missing: ${missing}. Run pnpm build.`,
   STALE_ARTIFACT: ({ file }) => `Stale artifact: build/${file}. Run pnpm build.`,
+  READ_FAILED: ({ file }) => `Cannot read "${file}".`,
 };
 
 export class TokenError extends Error {
@@ -37,6 +38,7 @@ export class TokenError extends Error {
 }
 
 export const fail = (code, details) => { throw new TokenError(code, details); };
+export const readFailed = file => cause => { throw new TokenError('READ_FAILED', { file }, { cause }); };
 
 // Shared CLI entry wrapper: prints `<code>: <message>` and the cause, never a stack trace.
 export async function runCli(callback) {

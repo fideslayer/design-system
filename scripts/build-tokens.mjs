@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { themes, validateSources } from './validate-tokens.mjs';
-import { fail, runCli } from './errors.mjs';
+import { fail, readFailed, runCli } from './errors.mjs';
 
 // Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
 // and accent-low deliberately equal paper (same as bg).
@@ -68,7 +68,7 @@ export async function generate() {
 }
 async function files(dir, prefix = '') {
   const result = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
+  for (const entry of await readdir(dir, { withFileTypes: true }).catch(readFailed(dir))) {
     const name = prefix + entry.name;
     result.push(...(entry.isDirectory() ? await files(`${dir}/${entry.name}`, `${name}/`) : [name]));
   }
@@ -82,7 +82,7 @@ export async function checkGenerated(outputs) {
     fail('GENERATED_INVENTORY', { extra: actual.filter(file => !expected.includes(file)).join(', ') || 'none', missing: expected.filter(file => !actual.includes(file)).join(', ') || 'none' });
   }
   for (const [file, content] of outputs) {
-    if (await readFile(`build/${file}`, 'utf8') !== content) fail('STALE_ARTIFACT', { file });
+    if (await readFile(`build/${file}`, 'utf8').catch(readFailed(`build/${file}`)) !== content) fail('STALE_ARTIFACT', { file });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
