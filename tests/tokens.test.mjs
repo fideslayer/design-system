@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import fsPromises from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { syncBuiltinESMExports } from 'node:module';
 import { flatten, resolve, validateTheme, validateSources, validatePaletteRoles } from '../scripts/validate-tokens.mjs';
+import { TokenError } from '../scripts/errors.mjs';
 import { generate, checkGenerated, starlightMap } from '../scripts/build-tokens.mjs';
 const read = async path => JSON.parse(await readFile(path, 'utf8'));
 const core = await read('tokens/core.json');
@@ -31,20 +36,20 @@ test('source validates and aliases resolve recursively in both themes', async ()
   }
 });
 test('invalid aliases, cycles, types, literals and collisions fail', () => {
-  assert.throws(() => validateTheme(core, { a: token('{missing}') }), /Unresolved/);
-  assert.throws(() => validateTheme(core, { a: token('{b}'), b: token('{a}') }), /Circular/);
-  assert.throws(() => validateTheme(core, { a: token('{space.4}') }), /type mismatch/);
-  assert.throws(() => validateTheme(core, { a: token('#fff') }), /must be an alias/);
-  assert.throws(() => validateTheme({ a: token('#fff') }, {}), /Invalid sRGB/);
-  assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), /Invalid dimension/);
-  assert.throws(() => validateTheme({ a: token({ value: -1, unit: 'em' }, 'dimension') }, {}), /Invalid dimension/);
-  assert.throws(() => validateTheme({ 'letter-spacing': { a: token({ value: -1, unit: 'px' }, 'dimension') } }, {}), /Invalid letter spacing/);
-  assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), /Invalid cubic bezier/);
-  assert.throws(() => validateTheme({ a: token([], 'fontFamily') }, {}), /Invalid font family/);
-  assert.throws(() => validateTheme({ a: token(['Inter', ''], 'fontFamily') }, {}), /Invalid font family/);
-  assert.throws(() => flatten({ 'bad.name': token('{x}') }), /Invalid token name/);
-  assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), /Duplicate/);
-  assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), /collision/);
+  assert.throws(() => validateTheme(core, { a: token('{missing}') }), { code: 'UNRESOLVED_ALIAS' });
+  assert.throws(() => validateTheme(core, { a: token('{b}'), b: token('{a}') }), { code: 'CIRCULAR_ALIAS' });
+  assert.throws(() => validateTheme(core, { a: token('{space.4}') }), { code: 'ALIAS_TYPE_MISMATCH' });
+  assert.throws(() => validateTheme(core, { a: token('#fff') }), { code: 'SEMANTIC_NOT_ALIAS' });
+  assert.throws(() => validateTheme({ a: token('#fff') }, {}), { code: 'INVALID_COLOR' });
+  assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), { code: 'INVALID_DIMENSION' });
+  assert.throws(() => validateTheme({ a: token({ value: -1, unit: 'em' }, 'dimension') }, {}), { code: 'INVALID_DIMENSION' });
+  assert.throws(() => validateTheme({ 'letter-spacing': { a: token({ value: -1, unit: 'px' }, 'dimension') } }, {}), { code: 'INVALID_LETTER_SPACING' });
+  assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), { code: 'INVALID_CUBIC_BEZIER' });
+  assert.throws(() => validateTheme({ a: token([], 'fontFamily') }, {}), { code: 'INVALID_FONT_FAMILY' });
+  assert.throws(() => validateTheme({ a: token(['Inter', ''], 'fontFamily') }, {}), { code: 'INVALID_FONT_FAMILY' });
+  assert.throws(() => flatten({ 'bad.name': token('{x}') }), { code: 'INVALID_NAME' });
+  assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), { code: 'DUPLICATE_TOKEN' });
+  assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), { code: 'CSS_NAME_COLLISION' });
 });
 const luminance = color => color.components.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
   .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
@@ -95,9 +100,9 @@ test('committed artifacts match regeneration without rewriting them', async () =
   await checkGenerated();
   const altered = await generate();
   altered.set('css/light.css', 'stale');
-  await assert.rejects(checkGenerated(altered), /Stale artifact/);
+  await assert.rejects(checkGenerated(altered), { code: 'STALE_ARTIFACT' });
   altered.delete('css/light.css');
-  await assert.rejects(checkGenerated(altered), /inventory differs/);
+  await assert.rejects(checkGenerated(altered), { code: 'GENERATED_INVENTORY' });
 });
 
 const webPalette = await read('tests/fixtures/web-palette.json');
@@ -133,7 +138,7 @@ test('every Web theme variable resolves to its exact original baseline value and
     for (const role of new Set(Object.values(webPalette.mapping))) {
       const missing = new Map(roles);
       missing.delete(role);
-      assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
+      assert.throws(() => validatePaletteRoles(missing), { code: 'MISSING_PALETTE_ROLE' });
     }
   }
   assert.equal(starlightMap['text-accent'], 'color-ink');
@@ -156,5 +161,66 @@ test('Web action, link and status contrast; explicit provisional dark hover exce
       const hover = ratio(combined, 'text.on-primary', 'action.primary.hover');
       assert.ok(hover >= 4.06 && hover < 4.07, `Known dark hover contrast changed: ${hover}`);
     }
+  }
+});
+
+test('TokenError carries its code', () => {
+  assert.throws(() => flatten({ 'bad.name': token('{x}') }), error => {
+    assert.ok(error instanceof TokenError);
+    assert.equal(error.name, 'TokenError');
+    assert.equal(error.code, 'INVALID_NAME');
+    return true;
+  });
+  assert.equal(new TokenError('NOT_A_CODE').code, 'NOT_A_CODE');
+});
+
+test('a root-level $value names the real cause, not an empty $type', () => {
+  assert.throws(() => flatten(token('#fff')), { code: 'ROOT_VALUE' });
+});
+
+test('source inventory with 100 extra files rejects after one readdir and no file reads', async () => {
+  const outside = { readdir: 0, readFile: 0 };
+  const realReaddir = fsPromises.readdir, realReadFile = fsPromises.readFile;
+  fsPromises.readdir = (...args) => { outside.readdir += 1; return realReaddir(...args); };
+  fsPromises.readFile = (...args) => { outside.readFile += 1; return realReadFile(...args); };
+  syncBuiltinESMExports();
+  const root = await mkdtemp(join(tmpdir(), 'tokens-inventory-'));
+  const originalCwd = process.cwd();
+  try {
+    await mkdir(join(root, 'tokens'));
+    for (let i = 0; i < 100; i++) await writeFile(join(root, 'tokens', `extra-${i}.json`), '{}');
+    process.chdir(root);
+    await assert.rejects(validateSources(), error => {
+      assert.equal(error.code, 'UNEXPECTED_SOURCES');
+      return true;
+    });
+    assert.deepEqual(outside, { readdir: 1, readFile: 0 });
+  } finally {
+    process.chdir(originalCwd);
+    fsPromises.readdir = realReaddir;
+    fsPromises.readFile = realReadFile;
+    syncBuiltinESMExports();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('invalid JSON names the token file and keeps the parser error as cause', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'tokens-json-'));
+  const originalCwd = process.cwd();
+  try {
+    await mkdir(join(root, 'tokens', 'semantic'), { recursive: true });
+    await writeFile(join(root, 'tokens', 'core.json'), '{');
+    await writeFile(join(root, 'tokens', 'semantic', 'light.json'), '{}');
+    await writeFile(join(root, 'tokens', 'semantic', 'dark.json'), '{}');
+    process.chdir(root);
+    await assert.rejects(validateSources(), error => {
+      assert.equal(error.code, 'INVALID_JSON');
+      assert.match(error.message, /tokens\/core\.json/);
+      assert.ok(error.cause instanceof SyntaxError);
+      return true;
+    });
+  } finally {
+    process.chdir(originalCwd);
+    await rm(root, { recursive: true, force: true });
   }
 });
