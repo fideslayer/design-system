@@ -27,6 +27,7 @@ const table = {
   MISSING_PALETTE_ROLE: ({ role, type }) => type
     ? `Color palette role "${role}" has $type "${type}"; expected "color".`
     : `Missing color palette role: ${role}.`,
+  INVALID_JSON: ({ message }) => `The file is not valid JSON: ${message}.`,
   UNEXPECTED_SOURCES: ({ found, allowed }) =>
     `Unexpected token source files: found ${found.join(', ') || 'none'}. Allowed: ${allowed.join(', ')}.`,
   THEME_SIGNATURE_MISMATCH: ({ theme, missing, extra }) => `Theme "${theme}" token names or types differ from "light". ` +
@@ -50,6 +51,11 @@ export class TokenError extends Error {
 }
 
 export const fail = (code, details) => { throw new TokenError(code, details); };
+
+export function parseJson(sourceFile, text) {
+  try { return JSON.parse(text); }
+  catch (error) { fail('INVALID_JSON', { message: error.message, sourceFile }); }
+}
 
 export function inFile(sourceFile, run) {
   try { return run(); }

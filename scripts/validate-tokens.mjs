@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { fail, inFile } from './errors.mjs';
+import { fail, inFile, parseJson } from './errors.mjs';
 import { checkValue, propertyKeys, sourceFiles, tokenTypes } from './token-values.mjs';
 
 export const themes = ['light', 'dark'];
@@ -76,7 +76,7 @@ export function validatePaletteRoles(roles) {
 }
 
 export async function validateSources() {
-  const read = async file => JSON.parse(await readFile(file, 'utf8'));
+  const read = async file => parseJson(file, await readFile(file, 'utf8'));
   const inventory = (await readdir('tokens', { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/').replace(/^.*tokens\//, '')).sort();
   if (JSON.stringify(inventory) !== JSON.stringify(sourceFiles)) fail('UNEXPECTED_SOURCES', { found: inventory, allowed: sourceFiles });
@@ -90,7 +90,7 @@ export async function validateSources() {
     const current = [...roles].map(([k, v]) => `${k} (${v.$type})`);
     light ??= current;
     const missing = light.filter(t => !current.includes(t)), extra = current.filter(t => !light.includes(t));
-    if (missing.length || extra.length) fail('THEME_SIGNATURE_MISMATCH', { theme, missing, extra });
+    inFile(file, () => { if (missing.length || extra.length) fail('THEME_SIGNATURE_MISMATCH', { theme, missing, extra }); });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
