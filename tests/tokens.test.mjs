@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { flatten, resolve, validateTheme, validateSources, validatePaletteRoles } from '../scripts/validate-tokens.mjs';
-import { generate, checkGenerated, starlightMap } from '../scripts/build-tokens.mjs';
-const read = async path => JSON.parse(await readFile(path, 'utf8'));
-const core = await read('tokens/core.json');
-const themeSources = await Promise.all(['light','dark'].map(t => read(`tokens/semantic/${t}.json`)));
+import { flatten, resolve, validateTheme, validateSources, validatePaletteRoles, paletteRoles } from '../scripts/validate-tokens.mjs';
+import { fail } from '../scripts/errors.mjs';
+import { core, themeSources } from './helpers.mjs';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const token = ($value, $type = 'color') => ({ $type, $value });
 
 test('source validates and aliases resolve recursively in both themes', async () => {
@@ -31,130 +31,60 @@ test('source validates and aliases resolve recursively in both themes', async ()
   }
 });
 test('invalid aliases, cycles, types, literals and collisions fail', () => {
-  assert.throws(() => validateTheme(core, { a: token('{missing}') }), /Unresolved/);
-  assert.throws(() => validateTheme(core, { a: token('{b}'), b: token('{a}') }), /Circular/);
-  assert.throws(() => validateTheme(core, { a: token('{space.4}') }), /type mismatch/);
-  assert.throws(() => validateTheme(core, { a: token('#fff') }), /must be an alias/);
-  assert.throws(() => validateTheme({ a: token('#fff') }, {}), /Invalid sRGB/);
-  assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), /Invalid dimension/);
-  assert.throws(() => validateTheme({ a: token({ value: -1, unit: 'em' }, 'dimension') }, {}), /Invalid dimension/);
-  assert.throws(() => validateTheme({ 'letter-spacing': { a: token({ value: -1, unit: 'px' }, 'dimension') } }, {}), /Invalid letter spacing/);
-  assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), /Invalid cubic bezier/);
-  assert.throws(() => validateTheme({ a: token([], 'fontFamily') }, {}), /Invalid font family/);
-  assert.throws(() => validateTheme({ a: token(['Inter', ''], 'fontFamily') }, {}), /Invalid font family/);
-  assert.throws(() => flatten({ 'bad.name': token('{x}') }), /Invalid token name/);
-  assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), /Duplicate/);
-  assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), /collision/);
+  assert.throws(() => validateTheme(core, { a: token('{missing}') }), { code: 'UNRESOLVED_ALIAS' });
+  assert.throws(() => validateTheme(core, { a: token('{b}'), b: token('{a}') }), { code: 'CIRCULAR_ALIAS' });
+  assert.throws(() => validateTheme(core, { a: token('{space.4}') }), { code: 'ALIAS_TYPE_MISMATCH' });
+  assert.throws(() => validateTheme(core, { a: token('#fff') }), { code: 'SEMANTIC_NOT_ALIAS' });
+  assert.throws(() => validateTheme({ a: token('#fff') }, {}), { code: 'INVALID_COLOR' });
+  assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}), { code: 'INVALID_DIMENSION' });
+  assert.throws(() => validateTheme({ a: token({ value: -1, unit: 'em' }, 'dimension') }, {}), { code: 'INVALID_DIMENSION' });
+  assert.throws(() => validateTheme({ 'letter-spacing': { a: token({ value: -1, unit: 'px' }, 'dimension') } }, {}), { code: 'INVALID_LETTER_SPACING' });
+  assert.throws(() => validateTheme({ a: token([0, 1, 1], 'cubicBezier') }, {}), { code: 'INVALID_CUBIC_BEZIER' });
+  assert.throws(() => validateTheme({ a: token([], 'fontFamily') }, {}), { code: 'INVALID_FONT_FAMILY' });
+  assert.throws(() => validateTheme({ a: token(['Inter', ''], 'fontFamily') }, {}), { code: 'INVALID_FONT_FAMILY' });
+  assert.throws(() => flatten({ 'bad.name': token('{x}') }), { code: 'INVALID_NAME' });
+  assert.throws(() => validateTheme(core, { space: { 4: token('{space.1}', 'dimension') } }), { code: 'DUPLICATE_TOKEN' });
+  assert.throws(() => validateTheme(core, { 'a-b': token('{color.neutral.0}'), a: { b: token('{color.neutral.0}') } }), { code: 'CSS_NAME_COLLISION' });
 });
-const luminance = color => color.components.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-test('provisional text, action and focus pairs meet contrast targets', () => {
-  for (const source of themeSources) {
-    const { combined } = validateTheme(core, source);
-    for (const [fg,bg,min] of [
-      ['text.default','bg.default',4.5], ['text.muted','bg.subtle',4.5],
-      ['text.on-accent','accent.default',4.5], ['text.on-accent','accent.hover',4.5],
-      ['focus.ring','bg.default',3],
+test('value errors carry the received value and the expected form', () => {
+  assert.throws(() => validateTheme({ a: token('4px', 'dimension') }, {}),
+    ({ message }) => message.includes('"4px"') && message.includes('unit px or rem'));
+});
+test('remaining error codes and unknown codes are reported', () => {
+  assert.throws(() => flatten({ a: 1 }), { code: 'INVALID_GROUP' });
+  assert.throws(() => flatten({ a: token('x', 'nope') }), { code: 'UNSUPPORTED_TYPE' });
+  assert.throws(() => flatten(token('x', 'number')), { code: 'ROOT_TOKEN' });
+  assert.throws(() => flatten({ a: { ...token('#fff'), extra: 1 } }), { code: 'INVALID_PROPERTY' });
+  assert.throws(() => validateTheme({ a: token('1', 'number') }, {}), { code: 'INVALID_NUMBER' });
+  assert.throws(() => validateTheme({ a: token('fast', 'duration') }, {}), { code: 'INVALID_DURATION' });
+  assert.throws(() => validateTheme({ a: token({}, 'shadow') }, {}), { code: 'INVALID_SHADOW' });
+  assert.throws(() => fail('NO_SUCH_CODE'), { code: 'UNKNOWN_CODE', message: /NO_SUCH_CODE/ });
+});
+test('a source error names its own file and keeps the cause', async () => {
+  const cwd = process.cwd(), dir = await mkdtemp(join(tmpdir(), 'tokens-'));
+  await cp('tokens', join(dir, 'tokens'), { recursive: true });
+  process.chdir(dir);
+  try {
+    for (const [file, code, zz] of [
+      ['tokens/core.json', 'INVALID_NUMBER', token('x', 'number')],
+      ['tokens/semantic/dark.json', 'UNRESOLVED_ALIAS', token('{missing}')],
     ]) {
-      const values = [fg,bg].map(n => luminance(resolve(combined, `color.${n}`))).sort((a,b) => a-b);
-      assert.ok((values[1]+0.05)/(values[0]+0.05) >= min, `${fg} on ${bg}`);
+      const original = await readFile(file, 'utf8');
+      await writeFile(file, JSON.stringify({ ...JSON.parse(original), zz }));
+      await assert.rejects(validateSources(), error =>
+        error.code === code && error.details.sourceFile === file && error.cause.code === code);
+      await writeFile(file, original);
     }
+    const file = 'tokens/semantic/dark.json';
+    const dark = JSON.parse(await readFile(file, 'utf8'));
+    await writeFile(file, JSON.stringify({ ...dark, zz: token('{color.neutral.0}') }));
+    await assert.rejects(validateSources(), { code: 'THEME_SIGNATURE_MISMATCH', message: /In "dark" only: zz \(color\)/ });
+  } finally {
+    process.chdir(cwd);
+    await rm(dir, { recursive: true });
   }
 });
-const ratio = (combined, fg, bg) => {
-  const [lo, hi] = [fg, bg].map(role => luminance(resolve(combined, `color.${role}`))).sort((a, b) => a - b);
-  return (hi + 0.05) / (lo + 0.05);
-};
-test('Swiss ink, muted, go, nogo, amber and running text meet 4.5:1 on paper in both themes', () => {
-  for (const source of themeSources) {
-    const { combined } = validateTheme(core, source);
-    for (const fg of ['ink', 'muted', 'go', 'nogo', 'amber', 'running']) {
-      assert.ok(ratio(combined, fg, 'paper') >= 4.5, `${fg} on paper`);
-    }
-    assert.ok(ratio(combined, 'paper', 'ink') >= 4.5, 'paper on ink (adapter white/black)');
-  }
-});
-test('Style Dictionary resolves exact CSS values and adapter references', async () => {
-  const outputs = await generate();
-  assert.match(outputs.get('css/light.css'), /--fl-color-bg-default: #f6f8fb;/);
-  assert.match(outputs.get('css/dark.css'), /--fl-color-bg-default: #0f1115;/);
-  assert.match(outputs.get('css/light.css'), /--fl-layout-gap: 16px;/);
-  assert.match(outputs.get('css/light.css'), /--fl-motion-easing-default: cubic-bezier\(0\.25, 0\.1, 0\.25, 1\);/);
-  assert.match(outputs.get('css/light.css'), /--fl-typography-font-family-code: ui-monospace, .*'Liberation Mono', 'Courier New', monospace;/);
-  for (const theme of ['light','dark']) {
-    const css = outputs.get(`css/${theme}.css`);
-    assert.doesNotMatch(css, /undefined|\{color\.|--fl-color-neutral/);
-    for (const [sl, fl] of Object.entries(starlightMap)) {
-      assert.ok(outputs.get(`starlight/${theme}.css`).includes(`--sl-color-${sl}: var(--fl-${fl});`));
-      assert.ok(css.includes(`--fl-${fl}:`));
-    }
-  }
-  assert.deepEqual(await generate(), outputs);
-});
-test('committed artifacts match regeneration without rewriting them', async () => {
-  await checkGenerated();
-  const altered = await generate();
-  altered.set('css/light.css', 'stale');
-  await assert.rejects(checkGenerated(altered), /Stale artifact/);
-  altered.delete('css/light.css');
-  await assert.rejects(checkGenerated(altered), /inventory differs/);
-});
-
-const webPalette = await read('tests/fixtures/web-palette.json');
-// Independent, verbatim historical source prevents a partial or rewritten JSON
-// expectation set from silently blessing a palette substitution.
-const originalWebTheme = await readFile('tests/fixtures/web-theme.css', 'utf8');
-test('baseline covers exactly all 30 original aliases in each theme', () => {
-  const blocks = [...originalWebTheme.matchAll(/\{([^}]+)\}/g)];
-  assert.equal(blocks.length, 2);
-  assert.equal(Object.keys(webPalette.mapping).length, 30);
-  assert.equal(new Set(Object.values(webPalette.mapping)).size, 30);
-  for (const [i, theme] of ['dark', 'light'].entries()) {
-    const declarations = [...blocks[i][1].matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/g)];
-    assert.equal(declarations.length, 30);
-    const baseline = Object.fromEntries(declarations.map(([, name, hex]) =>
-      [name, hex.length === 4 ? '#' + [...hex.slice(1)].map(c => c + c).join('') : hex]));
-    assert.deepEqual(webPalette.themes[theme], baseline);
-    assert.deepEqual(Object.keys(webPalette.mapping).sort(), Object.keys(baseline).sort());
-  }
-});
-test('every Web theme variable resolves to its exact original baseline value and public CSS', async () => {
-  const outputs = await generate();
-  for (const [i, theme] of ['light', 'dark'].entries()) {
-    const { combined, roles } = validateTheme(core, themeSources[i]);
-    assert.deepEqual(Object.keys(webPalette.themes[theme]).sort(), Object.keys(webPalette.mapping).sort());
-    for (const [variable, role] of Object.entries(webPalette.mapping)) {
-      const expected = webPalette.themes[theme][variable];
-      const value = resolve(combined, role);
-      assert.equal(value.alpha, 1);
-      assert.deepEqual(value.components, expected.slice(1).match(/../g).map(byte => parseInt(byte, 16) / 255), `${theme} --${variable}`);
-      assert.ok(outputs.get(`css/${theme}.css`).includes(`--fl-${role.replaceAll('.', '-')}: ${expected};`));
-    }
-    for (const role of new Set(Object.values(webPalette.mapping))) {
-      const missing = new Map(roles);
-      missing.delete(role);
-      assert.throws(() => validatePaletteRoles(missing), /Missing color palette role/);
-    }
-  }
-  assert.equal(starlightMap['text-accent'], 'color-ink');
-});
-test('Web action, link and status contrast; explicit provisional dark hover exception', () => {
-  for (const [i, source] of themeSources.entries()) {
-    const { combined } = validateTheme(core, source);
-    const pairs = [
-      ['text.on-primary', 'action.primary.default'],
-      ...['bg.default', 'bg.subtle', 'bg.inset'].flatMap(bg =>
-        ['text.default', 'text.muted', 'link.default', 'status.neutral.text'].map(fg => [fg, bg])),
-      ['link.default', 'status.running.bg'],
-      ...['initializing', 'success', 'warning'].map(status => [`status.${status}.text`, `status.${status}.bg`]),
-      ...['bg', 'panel'].flatMap(bg => ['text', 'text-soft'].map(fg => [`status.danger.${fg}`, `status.danger.${bg}`])),
-    ];
-    if (i === 0) pairs.push(['text.on-primary', 'action.primary.hover']);
-    for (const [fg, bg] of pairs) assert.ok(ratio(combined, fg, bg) >= 4.5, `${i ? 'dark' : 'light'} ${fg} on ${bg}`);
-    if (i === 1) {
-      // Preserve the accepted snapshot, but never report this as normal-text AA.
-      const hover = ratio(combined, 'text.on-primary', 'action.primary.hover');
-      assert.ok(hover >= 4.06 && hover < 4.07, `Known dark hover contrast changed: ${hover}`);
-    }
-  }
+test('a palette role with a wrong type carries that type', () => {
+  assert.throws(() => validatePaletteRoles(new Map([[paletteRoles[0], { $type: 'number' }]])),
+    error => error.code === 'MISSING_PALETTE_ROLE' && error.details.type === 'number');
 });

@@ -1,6 +1,7 @@
 import StyleDictionary from 'style-dictionary';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { fail } from './errors.mjs';
 import { themes, validateSources } from './validate-tokens.mjs';
 
 // Swiss choice: flat paper, separated by rules not fills, so inline-code, gray-6/7
@@ -36,7 +37,7 @@ StyleDictionary.registerFormat({
     const names = new Set(tokens.map(t => t.name));
     const lines = options.adapter
       ? Object.entries(starlightMap).sort().map(([key, value]) => {
-        if (!names.has(value)) throw new Error(`Missing adapter token: ${value}`);
+        if (!names.has(value)) fail('MISSING_ADAPTER_TOKEN', { token: value });
         return `  --sl-color-${key}: var(--fl-${value});`;
       })
       : tokens.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
@@ -76,9 +77,10 @@ async function files(dir, prefix = '') {
 export async function checkGenerated(outputs) {
   outputs ??= await generate();
   const actual = await files('build');
-  if (JSON.stringify(actual) !== JSON.stringify([...outputs.keys()].sort())) throw new Error('Generated file inventory differs; rebuild and remove obsolete artifacts.');
+  const expected = [...outputs.keys()].sort();
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) fail('GENERATED_INVENTORY', { actual, expected });
   for (const [file, content] of outputs) {
-    if (await readFile(`build/${file}`, 'utf8') !== content) throw new Error(`Stale artifact: build/${file}. Run pnpm build.`);
+    if (await readFile(`build/${file}`, 'utf8') !== content) fail('STALE_ARTIFACT', { file });
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,8 +1,13 @@
 name: Design system CI
 on:
+  # No paths filter here: a skipped run would leave a required check pending.
   pull_request:
   push:
     branches: [main]
+    paths-ignore: [".github/workflows/nightly-*.yml", "**/*.md"]
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: "${{ github.event_name == 'pull_request' }}"
 permissions:
   contents: read
 jobs:
@@ -24,6 +29,28 @@ jobs:
         with:
           node-version: '24.11.0'
           cache: pnpm
+      - name: Install linecheck
+        env:
+          ARCHIVE: linecheck-v1.2.2-x86_64-unknown-linux-gnu
+          SHA256: 12814fe7126a4f35924d933ad7c8f126066fde64d0b79717e92a60371d3d286b
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::linecheck install failed at line $LINENO (run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"' ERR
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/tupe12334/linecheck/releases/download/v1.2.2/$ARCHIVE.tar.gz"
+          echo "$SHA256  $ARCHIVE.tar.gz" | sha256sum -c || { echo "::error::linecheck archive checksum mismatch; expected $SHA256; verify the v1.2.2 release before you change SHA256 (run $GITHUB_RUN_ID)"; exit 1; }
+          tar xzf "$ARCHIVE.tar.gz"
+          echo "$RUNNER_TEMP/$ARCHIVE" >> "$GITHUB_PATH"
+      - name: Run linecheck
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::linecheck run failed at line $LINENO (run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"' ERR
+          # A malformed linecheck.yml does not fail by itself, so the limit must hit a 101-line canary first.
+          seq 101 > linecheck-canary.mjs
+          out=$(linecheck . 2>&1) || true
+          rm linecheck-canary.mjs
+          grep -q 'linecheck-canary.mjs: 101 lines (error threshold: 100)' <<<"$out" || { echo "$out"; echo "::error::linecheck did not apply the 100-line rule; fix linecheck.yml, or read the linecheck output above (run $GITHUB_RUN_ID)"; exit 1; }
+          linecheck . || { rc=$?; echo "::error::linecheck failed with exit $rc; read its output above; if a file is over 100 lines, split it (run $GITHUB_RUN_ID)"; exit "$rc"; }
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate
       - run: pnpm test
